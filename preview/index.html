@@ -975,6 +975,25 @@
       .tb-fill.vlow { background: #7f1d1d; }
       .btn-gold { background: linear-gradient(180deg, #f6c945, #e3a008); color: #3a2a00; border: 1px solid #b97e04; font-weight: 800; width: 100%; }
       textarea.acct-input { resize: vertical; }
+      /* ---------- v5: report a question ---------- */
+      .report-mini { margin-left: 8px; }
+      .report-overlay { position: fixed; inset: 0; z-index: 200; background: rgba(10, 25, 20, .5); display: flex; align-items: flex-end; justify-content: center; }
+      .report-overlay[hidden] { display: none; }
+      .report-sheet { background: var(--surface); color: var(--ink); width: 100%; max-width: 560px; max-height: 88vh; overflow-y: auto; border-radius: 18px 18px 0 0; padding: 20px 18px calc(18px + env(safe-area-inset-bottom)); box-shadow: 0 -10px 34px rgba(0,0,0,.28); box-sizing: border-box; }
+      @media (min-width: 640px) { .report-overlay { align-items: center; padding: 18px; box-sizing: border-box; } .report-sheet { border-radius: 18px; } }
+      .report-sheet h3 { margin: 0 0 6px; font-size: 19px; }
+      .report-q { font-size: 14px; line-height: 1.5; color: var(--ink-2); background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin: 10px 0 14px; }
+      .report-reasons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+      .report-chip { font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; background: var(--surface); color: var(--ink-2); border: 1.5px solid var(--line); border-radius: 999px; padding: 7px 13px; min-height: 38px; }
+      .report-chip[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+      .report-field { margin-top: 13px; }
+      .report-field label { display: block; font-size: 13px; font-weight: 700; color: var(--ink-2); margin-bottom: 5px; }
+      .report-field textarea, .report-field input { width: 100%; box-sizing: border-box; font: inherit; font-size: 15px; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); }
+      .report-error { color: var(--bad); font-size: 14px; font-weight: 700; margin: 12px 0 0; }
+      .report-actions { display: flex; gap: 10px; margin-top: 16px; }
+      .report-actions .btn { flex: 1; }
+      .report-thanks { text-align: center; font-size: 16px; font-weight: 700; padding: 16px 4px 4px; margin: 0; }
+
     </style>
   </head>
   <body>
@@ -1538,7 +1557,7 @@
         <div class="progress" aria-hidden="true"><div id="progress-bar" style="width:0%"></div></div>
 
         <div class="card" id="quiz-card">
-          <div class="flag-row"><button type="button" class="flag-btn" id="btn-flag" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 21.5v-17"/><path d="M5.5 4.8c4-2.2 6.8 1.8 12.5 0v8.4c-5.7 1.8-8.5-2.2-12.5 0"/></svg><span id="flag-label">Flag</span></button></div>
+          <div class="flag-row"><button type="button" class="flag-btn" id="btn-flag" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 21.5v-17"/><path d="M5.5 4.8c4-2.2 6.8 1.8 12.5 0v8.4c-5.7 1.8-8.5-2.2-12.5 0"/></svg><span id="flag-label">Flag</span></button><button type="button" class="flag-btn report-btn" id="btn-report"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4 2.8 20h18.4L12 4Z"/><path d="M12 10v4.4"/><path d="M12 17.4v.2"/></svg><span id="report-label">Report</span></button></div>
           <div id="q-imgs"></div>
           <div id="q-text"><p class="q-single"></p></div>
 
@@ -1747,6 +1766,36 @@
 
       <footer><span id="footer-text">6,152 questions in one hundred twenty-four parts: Parts 1–123 (50 each) and Part 124 (2 questions).</span></footer>
     </main>
+    <div class="report-overlay" id="report-overlay" hidden>
+      <div class="report-sheet" role="dialog" aria-modal="true" aria-labelledby="report-title">
+        <div id="report-form-view">
+          <h3 id="report-title">Report this question</h3>
+          <div class="report-q" id="report-q-text"></div>
+          <p class="field-label" id="report-reason-label" style="margin:0;">What's wrong?</p>
+          <div class="report-reasons" id="report-reasons" role="group" aria-labelledby="report-reason-label"></div>
+          <div class="report-field">
+            <label for="report-comment" id="report-comment-label">Tell us what's wrong (optional)</label>
+            <textarea id="report-comment" rows="3"></textarea>
+          </div>
+          <div class="report-field">
+            <label for="report-name" id="report-name-label">Your name (optional)</label>
+            <input id="report-name" type="text" autocomplete="name">
+          </div>
+          <p class="report-error" id="report-error" hidden></p>
+          <div class="report-actions">
+            <button class="btn btn-ghost" id="btn-report-cancel" type="button">Cancel</button>
+            <button class="btn btn-primary" id="btn-report-send" type="button">Send report</button>
+          </div>
+        </div>
+        <div id="report-thanks-view" hidden>
+          <p class="report-thanks" id="report-thanks-text">Thanks — your report was sent. We'll take a look.</p>
+          <div class="report-actions">
+            <button class="btn btn-primary" id="btn-report-done" type="button">Done</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <canvas id="confetti-canvas" hidden aria-hidden="true"></canvas>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -11063,6 +11112,23 @@
         drillWeakest: { en: "Drill weakest topic: {name}", bn: "দুর্বলতম টপিক অনুশীলন: {name}", ja: "一番弱いトピックを練習: {name}" },
         flagLabel: { en: "Flag", bn: "ফ্ল্যাগ", ja: "フラグ" },
         flaggedLabel: { en: "Flagged", bn: "ফ্ল্যাগ করা", ja: "フラグ済み" },
+        report: { en: "Report", bn: "রিপোর্ট", ja: "報告" },
+        reportTitle: { en: "Report this question", bn: "এই প্রশ্নটি রিপোর্ট করুন", ja: "この問題を報告" },
+        reportReasonQ: { en: "What's wrong?", bn: "কী সমস্যা?", ja: "何が問題ですか？" },
+        reportReasonWrong: { en: "Wrong answer", bn: "ভুল উত্তর", ja: "答えが間違っている" },
+        reportReasonTranslation: { en: "Bad translation", bn: "খারাপ অনুবাদ", ja: "翻訳がおかしい" },
+        reportReasonTypo: { en: "Typo or wording", bn: "বানান বা শব্দচয়ন", ja: "誤字・表現の問題" },
+        reportReasonImage: { en: "Broken image or sign", bn: "ছবি বা সাইন ভাঙা", ja: "画像・標識が表示されない" },
+        reportReasonOther: { en: "Other problem", bn: "অন্য সমস্যা", ja: "その他の問題" },
+        reportCommentLabel: { en: "Tell us what's wrong (optional)", bn: "কী সমস্যা তা লিখুন (ঐচ্ছিক)", ja: "詳しく教えてください（任意）" },
+        reportNameLabel: { en: "Your name (optional)", bn: "আপনার নাম (ঐচ্ছিক)", ja: "お名前（任意）" },
+        reportSend: { en: "Send report", bn: "রিপোর্ট পাঠান", ja: "報告を送信" },
+        reportSending: { en: "Sending…", bn: "পাঠানো হচ্ছে…", ja: "送信中…" },
+        reportCancel: { en: "Cancel", bn: "বাতিল", ja: "キャンセル" },
+        reportNeedReason: { en: "Please choose a reason first.", bn: "আগে একটি কারণ বেছে নিন।", ja: "まず理由を選んでください。" },
+        reportFailed: { en: "Couldn't send — check your connection and try again.", bn: "পাঠানো যায়নি — সংযোগ দেখে আবার চেষ্টা করুন।", ja: "送信できませんでした — 接続を確認してもう一度お試しください。" },
+        reportThanks: { en: "Thanks — your report was sent. We'll take a look.", bn: "ধন্যবাদ — আপনার রিপোর্ট পাঠানো হয়েছে। আমরা দেখে নেব।", ja: "ありがとうございます — 報告を送信しました。確認します。" },
+        reportDone: { en: "Done", bn: "হয়ে গেছে", ja: "完了" },
         flaggedCount: { en: "Flagged: {n}", bn: "ফ্ল্যাগ করা: {n}", ja: "フラグ: {n}件" },
         flaggedTitle: { en: "Flagged questions", bn: "ফ্ল্যাগ করা প্রশ্ন", ja: "フラグした問題" },
         flaggedRunTitle: { en: "Flagged in this run", bn: "এই রানে ফ্ল্যাগ করা", ja: "このランでフラグした問題" },
@@ -11579,6 +11645,7 @@
         setText("surprise-sub", t("surpriseSub"));
         setText("btn-prev", t("prevQuestion"));
         setText("autonext-label", t("autoNext"));
+        setText("report-label", t("report"));
         setText("furigana-label", t("furigana"));
         setText("furigana-hint", t("furiganaHint"));
         setText("flagged-label", t("flaggedTitle"));
@@ -12341,6 +12408,194 @@
       }
 
 
+      /* ---------- v5: report a question (Web3Forms -> email) ----------
+         A Report button sits next to the flag button on the quiz screen
+         and on every review block. It opens a small sheet: reason chips,
+         an optional comment and an optional name. The question context
+         (texts, part, topic, correct answer, user's answer, mode, UI
+         language, app version) rides along in the POST payload only --
+         the sheet itself shows nothing about correctness, so Exam/Mock
+         behaviour is unchanged and nothing leaks mid-exam. Guests can
+         report too; no sign-in is required. */
+      var REPORT_ACCESS_KEY = "c150c2ba-9929-4483-a2f1-58218c843305";
+      var REPORT_REASONS = [
+        { id: "wrong-answer", key: "reportReasonWrong" },
+        { id: "bad-translation", key: "reportReasonTranslation" },
+        { id: "typo-wording", key: "reportReasonTypo" },
+        { id: "broken-image", key: "reportReasonImage" },
+        { id: "other", key: "reportReasonOther" }
+      ];
+      var REPORT_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4 2.8 20h18.4L12 4Z"/><path d="M12 10v4.4"/><path d="M12 17.4v.2"/></svg>';
+      var reportCtx = null;      // { q, userAnswer: true|false|null, modeLabel }
+      var reportReason = null;   // chosen reason id, null until a chip is tapped
+      var reportSending = false;
+
+      function reportMiniHtml(q, userAns) {
+        var ansAttr = (userAns === undefined || userAns === null) ? "" : ' data-report-ans="' + (userAns ? "true" : "false") + '"';
+        return '<button type="button" class="flag-mini report-mini" data-report-q="' + escapeHtml(mistakeKey(q)) + '"' + ansAttr + ">" + REPORT_SVG + "<span>" + escapeHtml(t("report")) + "</span></button>";
+      }
+      function reportModeLabel() {
+        if (runKind === "mock") return "Mock exam";
+        if (runKind === "surprise") return "Surprise quiz";
+        if (runKind === "daily") return "Daily challenge";
+        if (runKind === "flagged") return "Flagged review";
+        if (runTopic) return mode === "exam" ? "Topic exam" : "Topic practice";
+        if (mode === "exam") return "Exam";
+        if (mode === "mistakes") return "Mistakes review";
+        return "Practice";
+      }
+      function reportQuestionShown(q) {
+        if (isMTLang(lang)) {
+          var cached = null;
+          try { cached = mtCache.get(mtKey(q, lang)); } catch (e) {}
+          return cached || q.en || "";
+        }
+        var txt = lang === "bn" ? q.bn : lang === "ja" ? q.ja : q.en;
+        return txt || q.en || "";
+      }
+      function reportReasonEn(id) {
+        for (var i = 0; i < REPORT_REASONS.length; i++) if (REPORT_REASONS[i].id === id) return UI[REPORT_REASONS[i].key].en;
+        return id || "";
+      }
+      function syncReportSend() {
+        var btn = $("btn-report-send");
+        if (!btn) return;
+        btn.disabled = reportSending || !reportReason;
+        btn.textContent = reportSending ? t("reportSending") : t("reportSend");
+      }
+      function selectReportReason(id) {
+        reportReason = id;
+        var wrap = $("report-reasons");
+        if (wrap) wrap.querySelectorAll("[data-reason]").forEach(function (b) {
+          b.setAttribute("aria-pressed", b.getAttribute("data-reason") === id ? "true" : "false");
+        });
+        var err = $("report-error");
+        if (err) err.hidden = true;
+        syncReportSend();
+      }
+      function openReport(q, userAnswer) {
+        if (!q) return;
+        reportCtx = { q: q, userAnswer: (userAnswer === undefined ? null : userAnswer), modeLabel: reportModeLabel() };
+        reportReason = null;
+        reportSending = false;
+        $("report-title").textContent = t("reportTitle");
+        $("report-reason-label").textContent = t("reportReasonQ");
+        $("report-comment-label").textContent = t("reportCommentLabel");
+        $("report-name-label").textContent = t("reportNameLabel");
+        $("btn-report-cancel").textContent = t("reportCancel");
+        $("report-thanks-text").textContent = t("reportThanks");
+        $("btn-report-done").textContent = t("reportDone");
+        $("report-q-text").textContent = reportQuestionShown(q);
+        var wrap = $("report-reasons");
+        wrap.innerHTML = "";
+        REPORT_REASONS.forEach(function (r) {
+          var b = document.createElement("button");
+          b.type = "button";
+          b.className = "report-chip";
+          b.setAttribute("aria-pressed", "false");
+          b.setAttribute("data-reason", r.id);
+          b.textContent = t(r.key);
+          b.addEventListener("click", function () { selectReportReason(r.id); });
+          wrap.appendChild(b);
+        });
+        $("report-comment").value = "";
+        $("report-name").value = currentUser ? ((currentProfile && currentProfile.name) || "") : (guestProfileName || "");
+        $("report-error").hidden = true;
+        $("report-form-view").hidden = false;
+        $("report-thanks-view").hidden = true;
+        syncReportSend();
+        $("report-overlay").hidden = false;
+      }
+      function closeReport() {
+        var ov = $("report-overlay");
+        if (ov) ov.hidden = true;
+        reportCtx = null;
+        reportSending = false;
+      }
+      function sendReport() {
+        if (reportSending || !reportCtx) return;
+        if (!reportReason) {
+          var err0 = $("report-error");
+          err0.textContent = t("reportNeedReason");
+          err0.hidden = false;
+          return;
+        }
+        var q = reportCtx.q;
+        var topicEn = (TOPIC_BY_ID[questionTopicId(q)] || TOPIC_BY_ID.mixed).en;
+        var pm = /(\d+)/.exec(q.part || "");
+        var payload = {
+          access_key: REPORT_ACCESS_KEY,
+          subject: "[App Report] " + reportReasonEn(reportReason) + " \u2014 " + topicEn,
+          from_name: "Driving License Practice JP",
+          reason: reportReasonEn(reportReason),
+          comment: $("report-comment").value.trim(),
+          name: $("report-name").value.trim(),
+          question_en: q.en || "",
+          question_shown: reportQuestionShown(q),
+          part: pm ? "Part " + pm[1] : (q.part || ""),
+          topic: topicEn,
+          correct_answer: q.answer ? "True" : "False",
+          user_answer: reportCtx.userAnswer === null ? "Not answered" : (reportCtx.userAnswer ? "True" : "False"),
+          mode: reportCtx.modeLabel,
+          language: lang,
+          app_version: "v5"
+        };
+        reportSending = true;
+        syncReportSend();
+        $("report-error").hidden = true;
+        var settled = false;
+        var ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+        var timer = setTimeout(function () { if (ctrl) { try { ctrl.abort(); } catch (e) {} } }, 15000);
+        function fail() {
+          if (settled) return; settled = true;
+          clearTimeout(timer);
+          reportSending = false;
+          syncReportSend();
+          var err = $("report-error");
+          err.textContent = t("reportFailed");
+          err.hidden = false;
+        }
+        try {
+          fetch("https://api.web3forms.com/submit", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "Accept": "application/json" },
+            body: JSON.stringify(payload),
+            signal: ctrl ? ctrl.signal : undefined
+          }).then(function (r) {
+            return r.json().catch(function () { return null; }).then(function (data) {
+              if (!r.ok || !data || data.success !== true) throw new Error("web3forms rejected");
+              if (settled) return; settled = true;
+              clearTimeout(timer);
+              reportSending = false;
+              $("report-form-view").hidden = true;
+              $("report-thanks-view").hidden = false;
+            });
+          }).catch(fail);
+        } catch (e) { fail(); }
+      }
+      var reportBtnEl = $("btn-report");
+      if (reportBtnEl) reportBtnEl.addEventListener("click", function () {
+        var q = (quizQuestions && order.length) ? quizQuestions[order[pos]] : null;
+        if (q) openReport(q, answers[pos] === undefined ? null : answers[pos]);
+      });
+      var reportCancelEl = $("btn-report-cancel");
+      if (reportCancelEl) reportCancelEl.addEventListener("click", closeReport);
+      var reportDoneEl = $("btn-report-done");
+      if (reportDoneEl) reportDoneEl.addEventListener("click", closeReport);
+      var reportSendEl = $("btn-report-send");
+      if (reportSendEl) reportSendEl.addEventListener("click", sendReport);
+      var reportOverlayEl = $("report-overlay");
+      if (reportOverlayEl) reportOverlayEl.addEventListener("click", function (ev) { if (ev.target === reportOverlayEl) closeReport(); });
+      document.addEventListener("click", function (ev) {
+        var el = ev.target;
+        var b = (el && el.closest) ? el.closest("[data-report-q]") : null;
+        if (!b) return;
+        var q = QBYKEY[b.getAttribute("data-report-q")];
+        if (!q) return;
+        var a = b.getAttribute("data-report-ans");
+        openReport(q, a === null ? null : (a === "true"));
+      });
+
       function answer(userSays) {
         if (mode !== "exam" && answered) return;
         var q = quizQuestions[order[pos]];
@@ -12543,7 +12798,7 @@
             '<div class="ans-line">' +
               '<span class="' + (ok ? "right" : "wrong") + '">' + (ok ? "\u2713" : "\u2717") + " " + escapeHtml(t("you")) + ": " + escapeHtml(youLine) + "</span>" +
               (ok ? "" : '<span class="correct-ans">' + escapeHtml(t("correctLabel")) + ": " + escapeHtml(ansTextForLang(q.answer)) + "</span>") +
-            "</div>" + flagMiniHtml(q) + "</div>";
+            "</div>" + flagMiniHtml(q) + reportMiniHtml(q, answers[i] === undefined ? null : answers[i]) + "</div>";
         });
         $("result-review").innerHTML = html;
         wireFlagMinis($("result-review"));
@@ -12604,7 +12859,7 @@
             '<div class="ans-line">' +
               '<span class="' + (ok ? "right" : "wrong") + '">' + (ok ? "\u2713" : "\u2717") + " " + escapeHtml(t("you")) + ": " + escapeHtml(youLine) + "</span>" +
               (ok ? "" : '<span class="correct-ans">' + escapeHtml(t("correctLabel")) + ": " + escapeHtml(ansTextForLang(q.answer)) + "</span>") +
-            "</div>" + flagMiniHtml(q) + "</div>";
+            "</div>" + flagMiniHtml(q) + reportMiniHtml(q, answers[i] === undefined ? null : answers[i]) + "</div>";
         });
         card.hidden = false;
         list.innerHTML = html;
@@ -12632,7 +12887,7 @@
           html += '<div class="review-item">' + qImgHtml(q) +
             qBlockHtml(q, qLabel(idx + 1)) +
             '<div class="ans-line"><span class="right">' + escapeHtml(t("answerLabel")) + ": " + escapeHtml(ansTextForLang(q.answer)) + "</span></div>" +
-            flagMiniHtml(q) +
+            flagMiniHtml(q) + reportMiniHtml(q) +
             "</div>";
         });
         $("review-list").innerHTML = html;
@@ -20565,7 +20820,7 @@ var SIGNMC = [{"img": "data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgNTAwLjM
           html += '<div class="review-item">' + qImgHtml(q) +
             qBlockHtml(q, "") +
             '<div class="ans-line"><span class="right">' + escapeHtml(t("answerLabel")) + ": " + escapeHtml(ansTextForLang(q.answer)) + "</span></div>" +
-            '<button type="button" class="flag-mini on" data-flag-toggle="' + escapeHtml(mistakeKey(q)) + '" aria-pressed="true">' + FLAG_SVG + escapeHtml(t("removeFlag")) + "</button>" +
+            '<button type="button" class="flag-mini on" data-flag-toggle="' + escapeHtml(mistakeKey(q)) + '" aria-pressed="true">' + FLAG_SVG + escapeHtml(t("removeFlag")) + "</button>" + reportMiniHtml(q) +
             "</div>";
         });
         list.innerHTML = html;
