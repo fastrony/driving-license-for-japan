@@ -13459,16 +13459,6 @@
   "en": "Rules of the Road — study",
   "ja": "交通ルール教則 — 学習"
  },
- "note": {
-  "bn": "JAF Rules of the Road (2017) থেকে সারসংক্ষেপ, পৃষ্ঠা 1–86 — বইটি এর পরেও চলেছে; বাকি অংশ যেকোনো সময় পাঠান।",
-  "en": "Summaries from JAF Rules of the Road (2017), pages 1–86 — the book continues beyond this; send the rest any time.",
-  "ja": "JAF『Rules of the Road』(2017年)p.1–86の要約です。本はこの先も続きます。続きがあればいつでも送ってください。"
- },
- "credit": {
-  "bn": "বিষয়বস্তু Rules of the Road (Japan Automobile Federation, 2017) থেকে সারসংক্ষেপ ও পুনর্লিখিত — এটি জাপানের ট্রাফিক নিয়ম নিয়ে JAF-এর ইংরেজি গাইড।",
-  "en": "Content summarised and paraphrased from Rules of the Road (Japan Automobile Federation, 2017), JAF's English guide to Japan's traffic rules.",
-  "ja": "内容は『Rules of the Road』(日本自動車連盟JAF、2017年)を要約・言い換えたものです。"
- },
  "chapters": [
   {
    "desc": {
@@ -15145,8 +15135,6 @@
             '<span class="nav-chev" aria-hidden="true">\u203a</span></button>';
         });
         html += "</div>";
-        html += '<p class="guide-credit">' + escapeHtml(b3(BOOK.note)) + "</p>";
-        html += '<p class="guide-credit">' + escapeHtml(b3(BOOK.credit)) + "</p>";
         $("book-body").innerHTML = html;
         var rows = $("book-body").querySelectorAll("[data-chapter]");
         Array.prototype.forEach.call(rows, function (row) {
