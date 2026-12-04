@@ -85,12 +85,6 @@
       }
       header.app .wrap { padding-bottom: 0; }
       .flag-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
-      .flag-dot {
-        width: 26px; height: 26px; border-radius: 50%;
-        background: #fff; display: grid; place-items: center; flex: none;
-      }
-      .flag-dot::after { content: ""; width: 13px; height: 13px; border-radius: 50%; background: #bc002d; }
-      .part-label { font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--header-ink-2); }
       h1 { font-size: 26px; line-height: 1.2; margin: 0 0 4px; font-weight: 800; }
       .subtitle { margin: 0; color: var(--header-ink-2); font-size: 15px; }
       .subtitle .bn { color: var(--header-ink); }
@@ -1007,10 +1001,6 @@
           <button type="button" class="lang-btn" id="btn-lang" aria-haspopup="true" aria-expanded="false" aria-controls="lang-menu"><span aria-hidden="true">🌐</span><span id="lang-btn-label">English</span><span aria-hidden="true">▾</span></button>
           <div class="lang-menu" id="lang-menu" role="menu" hidden></div>
         </div>
-        <div class="flag-row">
-          <span class="flag-dot" aria-hidden="true"></span>
-          <span class="part-label" id="part-label">Part 1 · 50 questions</span>
-        </div>
         <h1 id="app-title">Japan Driving License Practice</h1>
         <p class="subtitle" id="app-subtitle">True / False practice for the Japanese written test</p>
       </div>
@@ -1235,11 +1225,6 @@
               <span class="nav-row-text"><span class="nav-row-label" id="btn-signs-label">Learn the signs</span></span>
               <span class="nav-chev" aria-hidden="true">›</span>
             </button>
-            <button type="button" class="nav-row" id="btn-review">
-              <svg class="sec-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3.5h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2v-14Z"/><path d="M22 3.5h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7v-14Z"/></svg>
-              <span class="nav-row-text"><span class="nav-row-label" id="btn-review-label">All questions &amp; answers</span></span>
-              <span class="nav-chev" aria-hidden="true">›</span>
-            </button>
             <button type="button" class="nav-row" id="btn-rules">
               <svg class="sec-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="4.5" width="13" height="16.5" rx="2"/><path d="M9.5 4.5v-1A1.5 1.5 0 0 1 11 2h2a1.5 1.5 0 0 1 1.5 1.5v1"/><path d="m9.2 13.8 2 2 3.8-4.3"/></svg>
               <span class="nav-row-text"><span class="nav-row-label" id="btn-rules-label">Rules at a Glance</span></span>
@@ -1269,6 +1254,7 @@
 
       <!-- ============ SIGN LAB ============ -->
       <section id="screen-signlab" hidden>
+        <button class="link-btn" id="btn-signlab-back" type="button">← Back to home</button>
         <div class="card">
           <h2><svg class="sec-ic ic-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="2.6" width="8" height="18.8" rx="4"/><circle cx="12" cy="7" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="17" r="1.5" fill="currentColor" stroke="none"/></svg><span id="signlab-title">Sign Lab</span></h2>
           <p class="muted" id="signlab-intro"></p>
@@ -1294,11 +1280,11 @@
             <span class="nav-chev" aria-hidden="true">›</span>
           </button>
         </div>
-        <button class="link-btn" id="btn-signlab-back" type="button">← Back to home</button>
       </section>
 
       <!-- ============ SIGN QUIZ ============ -->
       <section id="screen-signquiz" hidden>
+        <button class="link-btn" id="btn-sq-back" type="button">← Back</button>
         <div class="quiz-top">
           <span class="q-count" id="sq-count"></span>
           <span class="score-chip" id="sq-known-chip"></span>
@@ -1327,11 +1313,11 @@
             <button class="btn btn-ghost" id="btn-sq-tolab" type="button">Back to Sign Lab</button>
           </div>
         </div>
-        <button class="link-btn" id="btn-sq-back" type="button">← Back</button>
       </section>
 
       <!-- ============ SIGN MEANINGS QUIZ (Sign Lab) ============ -->
       <section id="screen-signmc" hidden>
+        <button class="link-btn" id="btn-mc-back" type="button">← Back</button>
         <div class="quiz-top">
           <span class="q-count" id="mc-count"></span>
         </div>
@@ -1360,11 +1346,11 @@
             <button class="btn btn-ghost" id="btn-mc-tolab" type="button">Back to Sign Lab</button>
           </div>
         </div>
-        <button class="link-btn" id="btn-mc-back" type="button">← Back</button>
       </section>
 
       <!-- ============ PROCESS GUIDE ============ -->
       <section id="screen-process" hidden>
+        <button class="link-btn" id="btn-process-back" type="button">← Back to home</button>
         <div class="card">
           <h2><svg class="sec-ic ic-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="19" r="2.4"/><circle cx="18" cy="5" r="2.4"/><path d="M8.4 19H15a3 3 0 0 0 0-6h-6a3 3 0 0 1 0-6h.6"/></svg><span id="process-title">Process Guide</span></h2>
           <p class="muted" id="process-intro"></p>
@@ -1381,11 +1367,11 @@
               <span class="nav-chev" aria-hidden="true">›</span>
             </button>
         </div>
-        <button class="link-btn" id="btn-process-back" type="button">← Back to home</button>
       </section>
 
       <!-- ============ PROFILE & PROGRESS ============ -->
       <section id="screen-profile" hidden>
+        <button class="link-btn" id="btn-profile-back" type="button">← Back to home</button>
         <div id="account-card">
             <div class="acct-row" id="acct-loggedout">
               <span class="acct-avatar" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="9.8" r="3.1"/><path d="M5.9 18.7c1.3-2.6 3.5-3.9 6.1-3.9s4.8 1.3 6.1 3.9"/></svg></span>
@@ -1467,39 +1453,39 @@
           <p class="acct-notice" id="sub-ok" role="status" hidden></p>
           <button class="btn btn-primary" id="btn-sub-submit" type="button" style="margin-top:12px;">Submit question</button>
         </div>
-        <button class="link-btn" id="btn-profile-back" type="button">← Back to home</button>
       </section>
 
       <!-- ============ LEADERBOARD ============ -->
       <section id="screen-leaderboard" hidden>
+        <button class="link-btn" id="btn-lb-back" type="button">← Back to home</button>
         <div class="card">
           <h2><svg class="sec-ic ic-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8"/><path d="M12 17.2V21"/><path d="M7 4h10v5.6a5 5 0 0 1-10 0V4Z"/><path d="M7 5.6H4.6A1.6 1.6 0 0 0 3 7.2c0 2.1 1.7 3.6 4 3.6"/><path d="M17 5.6h2.4A1.6 1.6 0 0 1 21 7.2c0 2.1-1.7 3.6-4 3.6"/></svg><span id="lb-title">Leaderboard</span></h2>
           <p class="muted" id="lb-intro"></p>
           <p class="lb-note" id="lb-note" hidden></p>
           <div id="lb-body"></div>
         </div>
-        <button class="link-btn" id="btn-lb-back" type="button">← Back to home</button>
       </section>
 
       <!-- ============ FLAGGED QUESTIONS ============ -->
       <section id="screen-flagged" hidden>
+        <button class="link-btn" id="btn-flagged-back" type="button">← Back to home</button>
         <div class="card">
           <h2><svg class="sec-ic ic-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 21.5v-17"/><path d="M5.5 4.8c4-2.2 6.8 1.8 12.5 0v8.4c-5.7 1.8-8.5-2.2-12.5 0"/></svg><span id="flagged-title">Flagged questions</span></h2>
           <p class="muted" id="flagged-empty" hidden>No flagged questions yet — tap the flag on any question to save it here.</p>
           <button class="btn btn-primary" id="btn-practice-flagged" type="button" hidden>Practice flagged</button>
           <div id="flagged-list" style="margin-top:12px;"></div>
         </div>
-        <button class="link-btn" id="btn-flagged-back" type="button">← Back to home</button>
       </section>
 
       <!-- ============ STUDY PLAN ============ -->
       <section id="screen-plan" hidden>
-        <div id="plan-body"></div>
         <button class="link-btn" id="btn-plan-back" type="button">← Back to home</button>
+        <div id="plan-body"></div>
       </section>
 
       <!-- ============ GLOSSARY ============ -->
       <section id="screen-glossary" hidden>
+        <button class="link-btn" id="btn-gloss-back" type="button">← Back to home</button>
         <div class="card">
           <h2><svg class="sec-ic ic-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5h9"/><path d="M8.5 3.5v2c0 3.4-1.9 6.4-4.4 8.3"/><path d="M6.2 8.8c1 2.4 2.9 4.8 5.8 6.2"/><path d="m12.8 20.5 4.2-9.5 4.2 9.5"/><path d="M14.2 17.3h5.6"/></svg><span id="gloss-title">Glossary</span></h2>
           <p class="muted" id="gloss-intro"></p>
@@ -1507,7 +1493,6 @@
           <div id="gloss-list"></div>
           <p class="muted" id="gloss-empty" hidden style="margin-top:14px;"></p>
         </div>
-        <button class="link-btn" id="btn-gloss-back" type="button">← Back to home</button>
       </section>
 
       <!-- ============ BOTTOM TAB BAR ============ -->
@@ -1524,6 +1509,7 @@
       <!-- ============ AUTH (full screen — home is hidden while this is open;
            also the entry screen on a fresh start with no remembered session) ============ -->
       <section id="screen-auth">
+        <button class="link-btn" id="btn-auth-back" type="button">← Back to home</button>
         <div class="card">
           <h2><svg class="sec-ic ic-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="9.8" r="3.1"/><path d="M5.9 18.7c1.3-2.6 3.5-3.9 6.1-3.9s4.8 1.3 6.1 3.9"/></svg><span id="auth-title">Account</span></h2>
           <p class="muted" id="auth-desc">Log in or sign up to save your points, best scores and mistakes — your account works on any device.</p>
@@ -1541,7 +1527,6 @@
           <button class="link-btn" id="btn-forgot" type="button" style="margin-top:10px;">Forgot password?</button>
           <p class="muted" id="acct-legacy-note" style="margin-top:12px;">Accounts are now online accounts. If you had an account on this device before, please sign up again with your email — your progress saved on this device will be carried over.</p>
         </div>
-        <button class="link-btn" id="btn-auth-back" type="button">← Back to home</button>
       </section>
 
       <!-- ============ QUIZ ============ -->
@@ -1628,22 +1613,10 @@
         </div>
       </section>
 
-      <!-- ============ REVIEW ALL ============ -->
-      <section id="screen-review" hidden>
-        <div class="card">
-          <h2><svg class="sec-ic ic-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3.5h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2v-14Z"/><path d="M22 3.5h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7v-14Z"/></svg><span id="review-title">All 50 questions</span></h2>
-          <p class="muted" id="review-intro">The correct answer is shown under each question.</p>
-          <div class="lock-notice" id="review-guest-note" hidden>
-            <p id="review-guest-text">You're browsing as a guest, so this list only includes Parts 1–3. Log in to unlock all 124 parts.</p>
-            <button class="btn btn-primary" id="btn-review-login" type="button">Log in / Sign up</button>
-          </div>
-          <div id="review-list"></div>
-        </div>
-        <button class="link-btn" id="btn-review-back" type="button">← Back to home</button>
-      </section>
 
       <!-- ============ SIGNS (learning only) ============ -->
       <section id="screen-signs" hidden>
+        <button class="link-btn" id="btn-signs-back" type="button">← Back to home</button>
         <div class="card">
           <h2><svg class="sec-ic ic-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2 20.8 12 12 20.8 3.2 12 12 3.2Z"/><path d="M12 8v4.6"/><path d="M12 16.4v.2"/></svg><span id="signs-title">Road signs chart</span></h2>
           <p class="muted" id="signs-intro">Learn the signs by colour and shape first — then each sign is easy. This chart is for learning only; it is not part of any quiz.</p>
@@ -1657,53 +1630,53 @@
         <div class="card" style="margin-top:16px;">
           <div id="signs-list"></div>
         </div>
-        <button class="link-btn" id="btn-signs-back" type="button">← Back to home</button>
       </section>
 
       <!-- ============ EXAM DAY GUIDE (learning only) ============ -->
       <section id="screen-guide" hidden>
-        <div id="guide-body"></div>
         <button class="link-btn" id="btn-guide-back" type="button">← Back to home</button>
+        <div id="guide-body"></div>
       </section>
 
       <!-- ============ CONVERSION GUIDE (learning only) ============ -->
       <section id="screen-cguide" hidden>
-        <div id="cguide-body"></div>
         <button class="link-btn" id="btn-cguide-back" type="button">← Back to home</button>
+        <div id="cguide-body"></div>
       </section>
 
       <!-- ============ RULES AT A GLANCE (learning only) ============ -->
       <section id="screen-rules" hidden>
-        <div id="rules-body"></div>
         <button class="link-btn" id="btn-rules-back" type="button">← Back to home</button>
+        <div id="rules-body"></div>
       </section>
 
       <!-- ============ RULES OF THE ROAD — STUDY: CHAPTER LIST (learning only) ============ -->
       <section id="screen-book" hidden>
-        <div id="book-body"></div>
         <button class="link-btn" id="btn-book-back" type="button">← Back to home</button>
+        <div id="book-body"></div>
       </section>
 
       <!-- ============ RULES OF THE ROAD — STUDY: CHAPTER (learning only) ============ -->
       <section id="screen-chapter" hidden>
-        <div id="chapter-body"></div>
         <button class="link-btn" id="btn-chapter-back" type="button">← Back to chapters</button>
+        <div id="chapter-body"></div>
       </section>
 
       <!-- ============ JAF TRAFFIC RULES TRAINING: LESSON LIST (learning only) ============ -->
       <section id="screen-jaf" hidden>
-        <div id="jaf-body"></div>
         <button class="link-btn" id="btn-jaf-back" type="button">← Back to home</button>
+        <div id="jaf-body"></div>
       </section>
 
       <!-- ============ JAF TRAFFIC RULES TRAINING: LESSON (learning only) ============ -->
       <section id="screen-jaf-lesson" hidden>
-        <div id="jaf-lesson-body"></div>
         <button class="link-btn" id="btn-jaf-lesson-back" type="button">← Back to lessons</button>
+        <div id="jaf-lesson-body"></div>
       </section>
 
       <!-- ============ GOAL PICKER (onboarding) ============ -->
       <section id="screen-goal" hidden>
+        <button class="link-btn" id="btn-goal-back" type="button" hidden>← Back to home</button>
         <div class="card">
           <h2 id="goal-heading">What are you aiming for?</h2>
           <p class="muted" id="goal-sub">Choose your goal and the app will put the right practice first. Everything stays open — you can use every part and section, and change your goal anytime.</p>
@@ -1737,11 +1710,11 @@
             <button class="link-btn" id="btn-goal-skip" type="button">Just looking around</button>
           </div>
         </div>
-        <button class="link-btn" id="btn-goal-back" type="button" hidden>← Back to home</button>
       </section>
 
       <!-- ============ TRACK RUN SETUP ============ -->
       <section id="screen-track" hidden>
+        <button class="link-btn" id="btn-track-back" type="button">← Back to home</button>
         <div class="card">
           <h2 id="track-title">Conversion</h2>
           <p class="muted" id="track-pool-line"></p>
@@ -1761,7 +1734,6 @@
           <button class="btn btn-primary" id="btn-track-start" type="button" style="margin-top:16px;">Start</button>
           <button class="btn btn-primary" id="btn-track-login" type="button" style="margin-top:16px;" hidden>Log in / Sign up</button>
         </div>
-        <button class="link-btn" id="btn-track-back" type="button">← Back to home</button>
       </section>
 
       <footer><span id="footer-text">6,152 questions in one hundred twenty-four parts: Parts 1–123 (50 each) and Part 124 (2 questions).</span></footer>
@@ -9902,8 +9874,6 @@
         if (typeof buildPartPanel === "function") buildPartPanel();
         if (typeof buildTopicPanel === "function") buildTopicPanel();
         if (rec) hideLockNotice();
-        var rn = document.getElementById("review-guest-note");
-        if (rn) rn.hidden = !!rec;
       }
       /* ----- Guest lock notice + full-screen auth ----- */
       function showLockNotice() {
@@ -9962,8 +9932,6 @@
         if (lockLogin) lockLogin.addEventListener("click", openAuth);
         var dismiss = document.getElementById("btn-lock-dismiss");
         if (dismiss) dismiss.addEventListener("click", hideLockNotice);
-        var reviewLogin = document.getElementById("btn-review-login");
-        if (reviewLogin) reviewLogin.addEventListener("click", openAuth);
         var trackLogin = document.getElementById("btn-track-login");
         if (trackLogin) trackLogin.addEventListener("click", openAuth);
         var guestBtn = document.getElementById("btn-auth-guest");
@@ -10477,7 +10445,6 @@
         var current = document.getElementById("part-select-current");
         if (current) current.textContent = partHeaderText(curSet());
         refreshPartBestBadges();
-        $("part-label").textContent = partHeaderText(curSet());
         $("stat-count").textContent = locNum(curQuestions().length);
         $("stat-pass").textContent = locNum(passMark()) + "/" + locNum(curQuestions().length);
         var runLen = assembleRun(setIdx, runCount).length;
@@ -10682,8 +10649,6 @@
         var pool = topicPoolQuestions(currentTopicId);
         var current = document.getElementById("topic-select-current");
         if (current) current.textContent = topicName(currentTopicId) + " · " + fmt("topicMeta", { n: pool.length });
-        var pl = $("part-label");
-        if (pl) pl.textContent = topicName(currentTopicId);
         $("stat-count").textContent = locNum(pool.length);
         $("stat-pass").textContent = locNum(passMarkFor(pool.length)) + "/" + locNum(pool.length);
         var runLen = Math.min(runCount, pool.length);
@@ -11489,8 +11454,6 @@
         setText("lock-notice-text", t("guestLockNote"));
         setText("btn-lock-login", t("login") + " / " + t("signup"));
         setText("btn-lock-dismiss", t("notNow"));
-        setText("review-guest-text", t("reviewGuestNote"));
-        setText("btn-review-login", t("login") + " / " + t("signup"));
         setText("btn-auth-back", t("backHome"));
         setText("btn-track-login", t("login") + " / " + t("signup"));
         setText("loggedin-label", t("loggedIn"));
@@ -11509,7 +11472,6 @@
         setText("btn-practice-label", t("practice"));
         setText("btn-exam-label", t("exam"));
         setText("mistakes-label", t("mistakes"));
-        setText("btn-review-label", t("allQuestions"));
         setText("btn-signs-label", t("learnSigns"));
         setText("btn-guide-label", t("examGuide"));
         setText("btn-guide-back", t("backHome"));
@@ -11519,8 +11481,6 @@
         setText("btn-next", t("nextQuestion"));
         setText("tf-true-label", t("trueLabel"));
         setText("tf-false-label", t("falseLabel"));
-        setText("review-intro", t("reviewIntro"));
-        setText("btn-review-back", t("backHome"));
         setText("signs-title", t("signsTitle"));
         setText("signs-intro", t("signsIntro"));
         setText("fam-1", t("famRed"));
@@ -11937,7 +11897,7 @@
       }
 
       var $ = function (id) { return document.getElementById(id); };
-      var screens = ["screen-home", "screen-auth", "screen-quiz", "screen-result", "screen-review", "screen-signs", "screen-guide", "screen-cguide", "screen-rules", "screen-book", "screen-chapter", "screen-goal", "screen-track", "screen-signlab", "screen-signquiz", "screen-process", "screen-profile", "screen-leaderboard", "screen-flagged", "screen-plan", "screen-glossary", "screen-jaf", "screen-jaf-lesson", "screen-signmc"];
+      var screens = ["screen-home", "screen-auth", "screen-quiz", "screen-result", "screen-signs", "screen-guide", "screen-cguide", "screen-rules", "screen-book", "screen-chapter", "screen-goal", "screen-track", "screen-signlab", "screen-signquiz", "screen-process", "screen-profile", "screen-leaderboard", "screen-flagged", "screen-plan", "screen-glossary", "screen-jaf", "screen-jaf-lesson", "screen-signmc"];
       function show(id) {
         screens.forEach(function (s) { $(s).hidden = s !== id; });
         // The tab bar belongs to the app shell; it stays out of the way only
@@ -12874,36 +12834,10 @@
       });
 
 
-      /* ---------- Review all ---------- */
+      /* ---------- Shared text helpers ---------- */
       function escapeHtml(s) {
         return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
       }
-      $("btn-review").addEventListener("click", function () {
-        var rn = document.getElementById("review-guest-note");
-        if (rn) rn.hidden = !isGuest();
-        $("review-title").textContent = fmt("allTitle", { n: curQuestions().length }) + " \u2014 " + partHeaderText(curSet());
-        var html = "";
-        curQuestions().forEach(function (q, idx) {
-          html += '<div class="review-item">' + qImgHtml(q) +
-            qBlockHtml(q, qLabel(idx + 1)) +
-            '<div class="ans-line"><span class="right">' + escapeHtml(t("answerLabel")) + ": " + escapeHtml(ansTextForLang(q.answer)) + "</span></div>" +
-            flagMiniHtml(q) + reportMiniHtml(q) +
-            "</div>";
-        });
-        $("review-list").innerHTML = html;
-        wireFlagMinis($("review-list"));
-        hydrateMtSlots($("review-list"));
-        (function () {
-          var items = $("review-list").querySelectorAll(".review-item");
-          curQuestions().forEach(function (q, i) {
-            var w = whyPanelHtml(q);
-            if (w && items[i]) { var d = document.createElement("div"); d.innerHTML = w; items[i].appendChild(d.firstChild); }
-          });
-          hydrateWhy($("review-list"));
-        })();
-        show("screen-review");
-      });
-      $("btn-review-back").addEventListener("click", function () { show("screen-home"); });
 
       /* ---------- Signs learning chart (learning only — never quizzed) ---------- */
       var SIGN_CATS = [
