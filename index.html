@@ -446,6 +446,10 @@
         background: var(--bad-soft); color: var(--bad); border-radius: 10px;
         padding: 10px 12px; font-size: 14.5px; font-weight: 700; margin: 12px 0 0;
       }
+      .acct-notice {
+        background: var(--good-soft); color: var(--good); border-radius: 10px;
+        padding: 10px 12px; font-size: 14.5px; font-weight: 700; margin: 12px 0 0;
+      }
       .acct-head { display: flex; align-items: center; gap: 12px; }
       .acct-avatar {
         width: 46px; height: 46px; border-radius: 50%; background: var(--accent-soft);
@@ -1301,15 +1305,20 @@
       <section id="screen-auth">
         <div class="card">
           <h2><svg class="sec-ic ic-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="9.8" r="3.1"/><path d="M5.9 18.7c1.3-2.6 3.5-3.9 6.1-3.9s4.8 1.3 6.1 3.9"/></svg><span id="auth-title">Account</span></h2>
-          <p class="muted" id="auth-desc">Log in or sign up to save your points, best scores and mistakes. Accounts are kept on this device only.</p>
-          <label class="field-label" for="acct-user" id="user-label">Username</label>
-          <input class="acct-input" id="acct-user" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" />
+          <p class="muted" id="auth-desc">Log in or sign up to save your points, best scores and mistakes — your account works on any device.</p>
+          <label class="field-label" for="acct-name-input" id="name-label">Display name (only for sign up)</label>
+          <input class="acct-input" id="acct-name-input" type="text" autocomplete="name" spellcheck="false" />
+          <label class="field-label" for="acct-user" id="user-label">Email</label>
+          <input class="acct-input" id="acct-user" type="email" autocomplete="email" autocapitalize="none" inputmode="email" spellcheck="false" />
           <label class="field-label" for="acct-pass" id="pass-label">Password</label>
-          <input class="acct-input" id="acct-pass" type="password" autocomplete="current-password" placeholder="At least 4 characters" />
+          <input class="acct-input" id="acct-pass" type="password" autocomplete="current-password" placeholder="At least 6 characters" />
           <p class="acct-error" id="acct-error" role="alert" hidden></p>
+          <p class="acct-notice" id="acct-notice" role="status" hidden></p>
           <button class="btn btn-primary" id="btn-login" type="button" style="margin-top:14px;">Log in</button>
           <button class="btn btn-ghost" id="btn-signup" type="button">Sign up</button>
           <button class="btn btn-ghost" id="btn-auth-guest" type="button">Continue as guest</button>
+          <button class="link-btn" id="btn-forgot" type="button" style="margin-top:10px;">Forgot password?</button>
+          <p class="muted" id="acct-legacy-note" style="margin-top:12px;">Accounts are now online accounts. If you had an account on this device before, please sign up again with your email — your progress saved on this device will be carried over.</p>
         </div>
         <button class="link-btn" id="btn-auth-back" type="button">← Back to home</button>
       </section>
@@ -1518,6 +1527,7 @@
     </main>
     <canvas id="confetti-canvas" hidden aria-hidden="true"></canvas>
 
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script>
       var PART1 = [
         { src: "PDF1", num: 17, en: "The passenger capacity of a vehicle does not include the driver, and when carrying children under 12 years old, 3 children are counted as 2 adults.", bn: "গাড়ির যাত্রী ধারণক্ষমতার মধ্যে চালক অন্তর্ভুক্ত নয়, এবং ১২ বছরের কম বয়সী শিশু বহনের ক্ষেত্রে ৩ জন শিশুকে ২ জন প্রাপ্তবয়স্ক হিসেবে গণনা করা হয়।", ja: "乗車定員は運転者を含まない定員で、12歳未満の子供を乗せる場合は、3人を大人2人として計算する。", answer: false },
@@ -9371,15 +9381,34 @@
         if (typeof renderHomeCards === "function") renderHomeCards();
       }
 
-      /* ---------- Local accounts (profiles on this device) ----------
-         This app is client-only — there is no server and no cross-device sign-in.
-         Accounts are local profiles kept in this browser's local storage, so they
-         survive a reload on the same device/browser only. Passwords are NEVER
-         stored in plain text: only a per-user random salt + SHA-256 hash
-         (SubtleCrypto; iterated-hash fallback if SubtleCrypto is unavailable). */
+      /* ---------- Online accounts (Supabase) ----------
+         Accounts live on a Supabase backend: sign-up / log-in use
+         supabase.auth (email + password), and each account's progress blob —
+         exactly the shape the old on-device accounts stored — is kept in the
+         caller's public.profiles row (progress jsonb), so progress follows
+         the user across devices and registrations are visible in the
+         Supabase dashboard. Guests stay fully local and offline-capable.
+         Legacy on-device accounts (store.users) had local-only password
+         hashes, so they can no longer log in; instead, the first time an
+         online account signs in with an empty server profile, the local
+         progress on this device (the guest session plus the richest legacy
+         account) is imported once and uploaded.
+         If the Supabase client library (CDN) or the network is unavailable,
+         sb stays null: the app still opens in guest mode, and the account
+         buttons explain that accounts need a connection. */
+      var SB_URL = "https://gjaxvctkvghggzkwobcs.supabase.co";
+      var SB_KEY = "sb_publishable_-Zua1iDxDbWU5-xaSgfzKA_9x0wiz3j";
+      var sb = null;
+      try {
+        if (window.supabase && typeof window.supabase.createClient === "function") {
+          sb = window.supabase.createClient(SB_URL, SB_KEY);
+        }
+      } catch (e) { sb = null; }
       var STORE_KEY = "jdlp.accounts.v1";
       var store = { users: {}, session: null, guestLang: null };
-      var currentUser = null;   // lowercase username key when logged in; null = guest
+      var currentUser = null;   // Supabase auth user id (uuid) when logged in; null = guest
+      var currentProfile = null; // { email, name } of the logged-in user
+      var recoveryMode = false; // true after a password-reset link lands back in the app
       var QBYKEY = {};          // mistake key -> question object, for restoring saved mistakes
       SETS.forEach(function (s) { s.questions.forEach(function (q) { QBYKEY[mistakeKey(q)] = q; }); });
 
@@ -9395,13 +9424,10 @@
       function saveStore() {
         try { window.localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch (e) {}
       }
-      /* Persist the active account's progress (points, best scores, mistakes, languages).
-         No-op for guests: guest progress is session-only by design. */
-      function saveProgress() {
-        if (!currentUser) return;
-        var rec = store.users[currentUser];
-        if (!rec) return;
-        rec.data = {
+      /* The progress blob: the same shape the old local accounts stored in
+         rec.data, now mirrored to profiles.progress. */
+      function currentProgressBlob() {
+        return {
           points: points,
           bestScores: Object.assign({}, bestScores),
           mistakes: Object.keys(mistakes),
@@ -9415,7 +9441,59 @@
           daily: dailyState,
           extras: { lessons: lessonsDone, signs: signKnown, plan: studyPlan, jaf: jafDone }
         };
-        saveStore();
+      }
+      function blobIsEmpty(b) {
+        if (!b || typeof b !== "object") return true;
+        if (b.points) return false;
+        if (b.bestScores && Object.keys(b.bestScores).length) return false;
+        if (b.mistakes && b.mistakes.length) return false;
+        if (b.stats && b.stats.answered) return false;
+        if (b.badges && b.badges.length) return false;
+        if (b.goal) return false;
+        if (b.extras && ((b.extras.lessons && Object.keys(b.extras.lessons).length) || (b.extras.signs && Object.keys(b.extras.signs).length) || (b.extras.jaf && Object.keys(b.extras.jaf).length) || b.extras.plan)) return false;
+        return true;
+      }
+      /* Persist the active account's progress: a local cache (instant,
+         offline-tolerant restore on this device) plus a debounced upload to
+         profiles.progress. No-op for guests: guest progress is session-only
+         by design (plus the guest fields kept in the local store). */
+      var sbSyncTimer = null;
+      function saveProgress() {
+        if (!currentUser) return;
+        try {
+          store.sbCache = { uid: currentUser, email: currentProfile ? currentProfile.email : "", name: currentProfile ? currentProfile.name : "", data: currentProgressBlob() };
+          saveStore();
+        } catch (e) {}
+        scheduleSbSync();
+      }
+      function scheduleSbSync() {
+        if (!sb || !currentUser) return;
+        if (sbSyncTimer) clearTimeout(sbSyncTimer);
+        sbSyncTimer = setTimeout(function () { sbSyncTimer = null; sbSyncNow(); }, 1500);
+      }
+      function sbSyncNow() {
+        if (!sb || !currentUser || !currentProfile) return Promise.resolve(false);
+        var row = {
+          id: currentUser,
+          email: currentProfile.email || "",
+          display_name: currentProfile.name || "",
+          progress: currentProgressBlob(),
+          updated_at: new Date().toISOString()
+        };
+        var req;
+        try { req = sb.from("profiles").upsert(row, { onConflict: "id" }); }
+        catch (e) { return Promise.resolve(false); }
+        return Promise.resolve(req).then(function (res) { return !(res && res.error); }, function () { return false; });
+      }
+      function sbFetchProfile(uid) {
+        if (!sb) return Promise.resolve(null);
+        var req;
+        try { req = sb.from("profiles").select("email, display_name, progress").eq("id", uid).maybeSingle(); }
+        catch (e) { return Promise.resolve(null); }
+        return Promise.resolve(req).then(function (res) {
+          if (!res || res.error) return null;
+          return res.data || null;
+        }, function () { return null; });
       }
       function fmtNum(n) {
         var v = Number(n || 0);
@@ -9428,12 +9506,12 @@
         if (typeof renderPointsCard === "function") renderPointsCard();
       }
       function updateAccountUI() {
-        var rec = currentUser ? store.users[currentUser] : null;
+        var rec = currentUser ? (currentProfile || {}) : null;
         var out = document.getElementById("acct-loggedout");
         var inn = document.getElementById("acct-loggedin");
         if (out) out.hidden = !!rec;
         if (inn) inn.hidden = !rec;
-        if (rec) document.getElementById("acct-name").textContent = rec.name;
+        if (rec) document.getElementById("acct-name").textContent = rec.name || rec.email || "";
         updatePointsUI();
         // Guest locks follow the auth state immediately (no reload).
         if (typeof buildPartPanel === "function") buildPartPanel();
@@ -9472,6 +9550,8 @@
         var back = document.getElementById("btn-auth-back");
         if (back) back.hidden = entryAuth;
         showAcctError(null);
+        showAcctNotice(null);
+        if (!sb) showAcctError("net");
         show("screen-auth");
         var u = document.getElementById("acct-user");
         if (u) { try { u.focus({ preventScroll: true }); } catch (e) { u.focus(); } }
@@ -9551,121 +9631,127 @@
         updatePointsUI();
       }
 
-      /* ----- Password hashing: salted SHA-256 via SubtleCrypto ----- */
-      function bytesToHex(bytes) {
-        var out = "";
-        for (var i = 0; i < bytes.length; i++) { var h = bytes[i].toString(16); out += (h.length === 1 ? "0" : "") + h; }
-        return out;
-      }
-      function randomSalt() {
-        var arr = new Uint8Array(16);
-        if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(arr);
-        else for (var i = 0; i < arr.length; i++) arr[i] = Math.floor(Math.random() * 256);
-        return bytesToHex(arr);
-      }
-      function fallbackHash(str) {
-        // Only if SubtleCrypto is unavailable: iterated 53-bit mixing hash of the
-        // salted material — still never the plain password.
-        var h1 = 0xdeadbeef, h2 = 0x41c6ce57, out = "";
-        for (var round = 0; round < 8 && out.length < 64; round++) {
-          var s = str + "#" + round;
-          for (var i = 0; i < s.length; i++) {
-            var ch = s.charCodeAt(i);
-            h1 = Math.imul(h1 ^ ch, 2654435761);
-            h2 = Math.imul(h2 ^ ch, 1597334677);
-          }
-          h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
-          h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
-          out += (h2 >>> 0).toString(16) + (h1 >>> 0).toString(16);
-        }
-        return "fb$" + out.slice(0, 61);
-      }
-      function hashPassword(password, salt) {
-        var material = salt + ":" + password + ":" + salt;
-        if (window.crypto && crypto.subtle && crypto.subtle.digest && window.TextEncoder) {
-          return crypto.subtle.digest("SHA-256", new TextEncoder().encode(material)).then(function (buf) {
-            return bytesToHex(new Uint8Array(buf));
-          }).catch(function () { return fallbackHash(material); });
-        }
-        return Promise.resolve(fallbackHash(material));
-      }
-
-      /* ----- Sign up / log in / log out ----- */
+      /* ----- Sign up / log in / log out (Supabase Auth) ----- */
       function showAcctError(kind) {
         var e = document.getElementById("acct-error");
         if (!e) return;
         e.hidden = !kind;
-        var map = { empty: "errEmpty", dup: "errDup", short: "errShort", wrong: "errWrong" };
+        var map = { empty: "errEmpty", dup: "errDup", short: "errShort", wrong: "errWrong", email: "errEmail", name: "errName", net: "errNet", generic: "errGeneric", check: "checkEmail" };
         e.textContent = kind ? t(map[kind] || "errWrong") : "";
+        if (kind) showAcctNotice(null);
       }
-      function doAuth(signup) {
-        var name = document.getElementById("acct-user").value.trim();
-        var pass = document.getElementById("acct-pass").value;
-        showAcctError(null);
-        if (!name || !pass) { showAcctError("empty"); return; }
-        var key = name.toLowerCase();
-        if (signup) {
-          if (pass.length < 4) { showAcctError("short"); return; }
-          if (store.users[key]) { showAcctError("dup"); return; }
-          var salt = randomSalt();
-          hashPassword(pass, salt).then(function (h) {
-            store.users[key] = { name: name, salt: salt, hash: h, data: null };
-            finishAuth(key, true);
-          });
-        } else {
-          var rec = store.users[key];
-          if (!rec) { showAcctError("wrong"); return; }
-          hashPassword(pass, rec.salt).then(function (h) {
-            if (h !== rec.hash) { showAcctError("wrong"); return; }
-            finishAuth(key, false);
-          });
-        }
+      function showAcctNotice(kind) {
+        var e = document.getElementById("acct-notice");
+        if (!e) return;
+        e.hidden = !kind;
+        var map = { reset: "resetSent", check: "checkEmail", updated: "pwUpdated", recovery: "recoveryNote" };
+        e.textContent = kind ? t(map[kind] || "resetSent") : "";
+        if (kind) { var err = document.getElementById("acct-error"); if (err) err.hidden = true; }
       }
-      function finishAuth(key, isNew) {
-        // Snapshot the guest session first \u2014 it gets merged into the account, not discarded.
-        var gPoints = points;
-        var gBest = bestScores;
-        var gMistakeKeys = Object.keys(mistakes);
-        var gLang = lang;
-        var gStats = { answered: statsAnswered, correct: statsCorrect, bestRunPct: statsBestRunPct, examsPassed: statsExamsPassed };
-        var gBadges = badges.slice();
-        var gSound = soundOn;
-        var gDaily = sanitizeDaily(store.guestDaily);
-        var gExtras = (typeof extrasSnapshot === "function") ? extrasSnapshot() : null;
-        currentUser = key;
-        store.session = key;
-        applyAccountData(store.users[key].data);
-        points += gPoints;
-        Object.keys(gBest).forEach(function (p) {
-          if (bestScores[p] === undefined || gBest[p] > bestScores[p]) bestScores[p] = gBest[p];
+      function setAuthBusy(b) {
+        ["btn-login", "btn-signup", "btn-forgot"].forEach(function (id) {
+          var el = document.getElementById(id);
+          if (el) el.disabled = b;
         });
-        gMistakeKeys.forEach(function (k) { if (QBYKEY[k]) mistakes[k] = QBYKEY[k]; });
+      }
+      function validEmail(s) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s); }
+      function authErrorKind(err) {
+        var msg = (err && err.message) ? String(err.message) : "";
+        if (/invalid login credentials/i.test(msg)) return "wrong";
+        if (/already registered|already exists/i.test(msg)) return "dup";
+        if (/email not confirmed/i.test(msg)) return "check";
+        if (/password should be at least/i.test(msg)) return "short";
+        if (/unable to validate email|invalid email/i.test(msg)) return "email";
+        if (/fetch|network|failed to|timeout/i.test(msg)) return "net";
+        return "generic";
+      }
+      /* Snapshot of the current guest session, for the one-time import. */
+      function guestSnapshot() {
+        return {
+          points: points,
+          best: Object.assign({}, bestScores),
+          mistakeKeys: Object.keys(mistakes),
+          lang: lang,
+          stats: { answered: statsAnswered, correct: statsCorrect, bestRunPct: statsBestRunPct, examsPassed: statsExamsPassed },
+          badges: badges.slice(),
+          sound: soundOn,
+          daily: sanitizeDaily(store.guestDaily),
+          extras: (typeof extrasSnapshot === "function") ? extrasSnapshot() : null
+        };
+      }
+      /* Merge a guest snapshot into the currently applied account data —
+         the same merge the old local finishAuth performed. */
+      function mergeGuestIntoCurrent(g, isNew) {
+        points += g.points;
+        Object.keys(g.best).forEach(function (p) {
+          if (bestScores[p] === undefined || g.best[p] > bestScores[p]) bestScores[p] = g.best[p];
+        });
+        g.mistakeKeys.forEach(function (k) { if (QBYKEY[k]) mistakes[k] = QBYKEY[k]; });
         // Guest stats merge like guest points do: counters sum, best run keeps
         // the better value, badges union (once earned, always earned).
-        statsAnswered += gStats.answered;
-        statsCorrect += gStats.correct;
-        statsExamsPassed += gStats.examsPassed;
-        if (gStats.bestRunPct !== null && (statsBestRunPct === null || gStats.bestRunPct > statsBestRunPct)) statsBestRunPct = gStats.bestRunPct;
-        gBadges.forEach(function (id) { if (badges.indexOf(id) === -1) badges.push(id); });
-        if (isNew) { lang = gLang; soundOn = gSound; }
+        statsAnswered += g.stats.answered;
+        statsCorrect += g.stats.correct;
+        statsExamsPassed += g.stats.examsPassed;
+        if (g.stats.bestRunPct !== null && (statsBestRunPct === null || g.stats.bestRunPct > statsBestRunPct)) statsBestRunPct = g.stats.bestRunPct;
+        g.badges.forEach(function (id) { if (badges.indexOf(id) === -1) badges.push(id); });
+        if (isNew) { lang = g.lang; soundOn = g.sound; }
         // The guest's daily-challenge progress carries over when it is newer
         // than whatever the account already has.
-        if (gDaily && (!dailyState || (dailyState.date || "") < gDaily.date)) dailyState = gDaily;
+        if (g.daily && (!dailyState || (dailyState.date || "") < g.daily.date)) dailyState = g.daily;
         // Guest extras merge the same way: lessons/signs union, and the study
         // plan carries over when the guest's is the newer (or only) one.
-        if (gExtras) {
-          Object.keys(gExtras.lessons).forEach(function (k) { lessonsDone[k] = true; });
-          Object.keys(gExtras.signs).forEach(function (k) { signKnown[k] = true; });
-          if (gExtras.jaf) Object.keys(gExtras.jaf).forEach(function (k) { jafDone[k] = true; });
-          if (gExtras.plan && (!studyPlan || (studyPlan.start || "") < (gExtras.plan.start || ""))) studyPlan = gExtras.plan;
+        if (g.extras) {
+          Object.keys(g.extras.lessons).forEach(function (k) { lessonsDone[k] = true; });
+          Object.keys(g.extras.signs).forEach(function (k) { signKnown[k] = true; });
+          if (g.extras.jaf) Object.keys(g.extras.jaf).forEach(function (k) { jafDone[k] = true; });
+          if (g.extras.plan && (!studyPlan || (studyPlan.start || "") < (gExtrasPlanStart(g.extras.plan)))) studyPlan = g.extras.plan;
         }
-        saveProgress();
-        saveStore();
+      }
+      function gExtrasPlanStart(p) { return (p && p.start) || ""; }
+      /* The richest legacy on-device account blob (most questions answered,
+         then most points): the base for the one-time import. Null if none. */
+      function legacyBaseBlob() {
+        var best = null, bestScore = -1;
+        var users = (store && store.users) || {};
+        Object.keys(users).forEach(function (k) {
+          var d = users[k] && users[k].data;
+          if (!d || blobIsEmpty(d)) return;
+          var s = ((d.stats && d.stats.answered) || 0) * 1000000 + (d.points || 0);
+          if (s > bestScore) { bestScore = s; best = d; }
+        });
+        return best;
+      }
+      /* Shared tail of every successful sign-in: adopt the account, resolve
+         which progress blob applies, refresh the UI and go home. An empty
+         server profile triggers the one-time import of this device's local
+         progress; a non-empty server profile wins as-is. */
+      function finishOnlineAuth(user, profile) {
+        currentUser = user.id;
+        currentProfile = {
+          email: (profile && profile.email) || user.email || "",
+          name: (profile && profile.display_name) || (user.user_metadata && user.user_metadata.display_name) || ""
+        };
+        var serverBlob = profile ? profile.progress : null;
+        if (blobIsEmpty(serverBlob)) {
+          var g = guestSnapshot();
+          applyAccountData(legacyBaseBlob());
+          mergeGuestIntoCurrent(g, true);
+          saveProgress();
+          sbSyncNow();
+        } else {
+          applyAccountData(serverBlob);
+          try {
+            store.sbCache = { uid: currentUser, email: currentProfile.email, name: currentProfile.name, data: currentProgressBlob() };
+            saveStore();
+          } catch (e) {}
+        }
         applyLanguage();
         updateSetUI();
         updateAccountUI();
-        document.getElementById("acct-pass").value = "";
+        var pwEl = document.getElementById("acct-pass");
+        if (pwEl) pwEl.value = "";
         showAcctError(null);
+        showAcctNotice(null);
         entryAuth = false;
         var authBackBtn = document.getElementById("btn-auth-back");
         if (authBackBtn) authBackBtn.hidden = false;
@@ -9673,18 +9759,101 @@
         show("screen-home");
         maybeShowGoalPicker();
       }
+      function doAuth(signup) {
+        if (recoveryMode && !signup) { doSetNewPassword(); return; }
+        var nameEl = document.getElementById("acct-name-input");
+        var name = nameEl ? nameEl.value.trim() : "";
+        var email = document.getElementById("acct-user").value.trim();
+        var pass = document.getElementById("acct-pass").value;
+        showAcctError(null);
+        showAcctNotice(null);
+        if (!sb) { showAcctError("net"); return; }
+        if (!email || !pass) { showAcctError("empty"); return; }
+        if (!validEmail(email)) { showAcctError("email"); return; }
+        if (signup) {
+          if (!name) { showAcctError("name"); return; }
+          if (pass.length < 6) { showAcctError("short"); return; }
+        }
+        setAuthBusy(true);
+        if (signup) {
+          sb.auth.signUp({ email: email, password: pass, options: { data: { display_name: name } } }).then(function (res) {
+            setAuthBusy(false);
+            if (res.error) { showAcctError(authErrorKind(res.error)); return; }
+            var user = res.data ? res.data.user : null;
+            var session = res.data ? res.data.session : null;
+            if (!user) { showAcctError("generic"); return; }
+            if (!session) {
+              // Email confirmation is on: there is no session until the
+              // emailed link is clicked. Stay on the auth screen.
+              showAcctNotice("check");
+              return;
+            }
+            currentProfile = { email: email, name: name };
+            sbFetchProfile(user.id).then(function (profile) { finishOnlineAuth(user, profile); });
+          }, function () { setAuthBusy(false); showAcctError("net"); });
+        } else {
+          sb.auth.signInWithPassword({ email: email, password: pass }).then(function (res) {
+            setAuthBusy(false);
+            if (res.error) { showAcctError(authErrorKind(res.error)); return; }
+            var user = res.data ? res.data.user : null;
+            if (!user) { showAcctError("generic"); return; }
+            sbFetchProfile(user.id).then(function (profile) { finishOnlineAuth(user, profile); });
+          }, function () { setAuthBusy(false); showAcctError("net"); });
+        }
+      }
+      function doSetNewPassword() {
+        var pass = document.getElementById("acct-pass").value;
+        showAcctError(null);
+        showAcctNotice(null);
+        if (!sb) { showAcctError("net"); return; }
+        if (!pass) { showAcctError("empty"); return; }
+        if (pass.length < 6) { showAcctError("short"); return; }
+        setAuthBusy(true);
+        sb.auth.updateUser({ password: pass }).then(function (res) {
+          setAuthBusy(false);
+          if (res.error) { showAcctError(authErrorKind(res.error)); return; }
+          recoveryMode = false;
+          applyLanguage();
+          var user = res.data ? res.data.user : null;
+          if (user) {
+            sbFetchProfile(user.id).then(function (profile) { finishOnlineAuth(user, profile); });
+          } else {
+            showAcctNotice("updated");
+          }
+        }, function () { setAuthBusy(false); showAcctError("net"); });
+      }
+      function doForgot() {
+        var email = document.getElementById("acct-user").value.trim();
+        showAcctError(null);
+        showAcctNotice(null);
+        if (!sb) { showAcctError("net"); return; }
+        if (!validEmail(email)) { showAcctError("email"); return; }
+        setAuthBusy(true);
+        var redirect = "";
+        try { redirect = window.location.origin + window.location.pathname; } catch (e) {}
+        sb.auth.resetPasswordForEmail(email, redirect ? { redirectTo: redirect } : undefined).then(function (res) {
+          setAuthBusy(false);
+          if (res.error) { showAcctError(authErrorKind(res.error)); return; }
+          showAcctNotice("reset");
+        }, function () { setAuthBusy(false); showAcctError("net"); });
+      }
       function doLogout() {
         saveProgress();
+        sbSyncNow();
         currentUser = null;
-        store.session = null;
-        saveStore();
+        currentProfile = null;
+        if (sb) {
+          try { var sp = sb.auth.signOut(); if (sp && typeof sp.catch === "function") sp.catch(function () {}); }
+          catch (e) {}
+        }
+        try { store.sbCache = null; saveStore(); } catch (e) {}
         document.getElementById("acct-pass").value = "";
         showAcctError(null);
+        showAcctNotice(null);
         resetGuestState();
         // Guest limits are back: if a now-locked part was selected, fall back
         // to Part 1 on the home screen.
-        var fellBack = false;
-        if (setIdx > GUEST_LAST_PART_IDX) { setIdx = 0; fellBack = true; }
+        if (setIdx > GUEST_LAST_PART_IDX) { setIdx = 0; }
         updateSetUI();
         updateAccountUI();
         renderGoalArea();
@@ -9694,22 +9863,109 @@
         try { store.guestEntered = false; saveStore(); } catch (e) {}
         openEntryAuth();
       }
+      function sbHasStoredSession() {
+        try {
+          for (var i = 0; i < window.localStorage.length; i++) {
+            var k = window.localStorage.key(i);
+            if (k && k.indexOf("sb-") === 0 && /-auth-token$/.test(k)) return true;
+          }
+        } catch (e) {}
+        return false;
+      }
+      /* Verify the (possibly cache-restored) sign-in against the server once
+         at startup. The server blob wins; an empty server profile receives
+         the cached/local progress as the one-time import. Offline or
+         unreachable: keep whatever state boot already applied. */
+      function sbRestoreSession() {
+        if (!sb) return;
+        try {
+          sb.auth.getSession().then(function (res) {
+            var session = res && res.data ? res.data.session : null;
+            if (!session || !session.user) {
+              if (currentUser) {
+                // The cached sign-in no longer has a live session — fall
+                // back to guest and keep the entry flow consistent.
+                currentUser = null;
+                currentProfile = null;
+                try { store.sbCache = null; saveStore(); } catch (e) {}
+                resetGuestState();
+                updateAccountUI();
+                renderGoalArea();
+                if (!guestHasEntered()) openEntryAuth();
+              }
+              return;
+            }
+            var user = session.user;
+            sbFetchProfile(user.id).then(function (profile) {
+              if (currentUser === user.id) {
+                // Cache restore already put us in the account; just refresh
+                // identity fields and reconcile progress with the server.
+                currentProfile = {
+                  email: (profile && profile.email) || user.email || "",
+                  name: (profile && profile.display_name) || (user.user_metadata && user.user_metadata.display_name) || (currentProfile && currentProfile.name) || ""
+                };
+                var serverBlob = profile ? profile.progress : null;
+                if (blobIsEmpty(serverBlob)) {
+                  saveProgress();
+                  sbSyncNow();
+                } else if (JSON.stringify(serverBlob) !== JSON.stringify(currentProgressBlob())) {
+                  applyAccountData(serverBlob);
+                  try {
+                    store.sbCache = { uid: currentUser, email: currentProfile.email, name: currentProfile.name, data: currentProgressBlob() };
+                    saveStore();
+                  } catch (e) {}
+                  applyLanguage();
+                  updateSetUI();
+                }
+                updateAccountUI();
+              } else if (!currentUser) {
+                // A live session exists but nothing was cached on this
+                // device: adopt it fully.
+                finishOnlineAuth(user, profile);
+              }
+            });
+          }, function () { /* offline — keep the state boot applied */ });
+        } catch (e) { /* session storage unavailable — stay as-is */ }
+      }
       function initAccounts() {
         loadStore();
         document.getElementById("btn-login").addEventListener("click", function () { doAuth(false); });
         document.getElementById("btn-signup").addEventListener("click", function () { doAuth(true); });
         document.getElementById("btn-logout").addEventListener("click", doLogout);
+        var forgotBtn = document.getElementById("btn-forgot");
+        if (forgotBtn) forgotBtn.addEventListener("click", doForgot);
         document.getElementById("acct-pass").addEventListener("keydown", function (ev) { if (ev.key === "Enter") doAuth(false); });
         document.getElementById("acct-user").addEventListener("keydown", function (ev) { if (ev.key === "Enter") document.getElementById("acct-pass").focus(); });
-        if (store.session && store.users[store.session]) {
-          currentUser = store.session;
-          applyAccountData(store.users[currentUser].data);
+        var nameInput = document.getElementById("acct-name-input");
+        if (nameInput) nameInput.addEventListener("keydown", function (ev) { if (ev.key === "Enter") document.getElementById("acct-user").focus(); });
+        window.addEventListener("pagehide", function () { if (currentUser) sbSyncNow(); });
+        if (sb) {
+          try {
+            sb.auth.onAuthStateChange(function (event) {
+              if (event === "PASSWORD_RECOVERY") {
+                recoveryMode = true;
+                applyLanguage();
+                openAuthScreen(false);
+                showAcctNotice("recovery");
+              }
+            });
+          } catch (e) {}
+        }
+        // Optimistic restore: a cached account plus a stored Supabase
+        // session on this device reopens straight into the account;
+        // sbRestoreSession() then verifies it against the server.
+        var cache = store.sbCache;
+        if (cache && cache.uid && cache.data && sbHasStoredSession()) {
+          currentUser = cache.uid;
+          currentProfile = { email: cache.email || "", name: cache.name || "" };
+          applyAccountData(cache.data);
         } else if (store.guestLang && isValidLang(store.guestLang)) {
           lang = store.guestLang;
         }
         if (!currentUser) { goal = validGoal(store.guestGoal); goalAsked = !!store.guestGoalAsked; }
         if (!currentUser) { soundOn = store.guestSound !== false; pwaDismissed = !!store.guestPwaHint; dailyState = sanitizeDaily(store.guestDaily); applyExtras(store.guestExtras); }
         updateAccountUI();
+        sbRestoreSession();
       }
 
       function showBest() {
@@ -9876,12 +10132,12 @@
         appTitle: { en: "Japan Driving License Practice", bn: "জাপান ড্রাইভিং লাইসেন্স অনুশীলন", ja: "日本の運転免許練習" },
         appTagline: { en: "True / False practice for the Japanese written test", bn: "জাপানি লিখিত পরীক্ষার জন্য সত্য / মিথ্যা অনুশীলন", ja: "日本の学科試験のための○×練習" },
         account: { en: "Account", bn: "অ্যাকাউন্ট", ja: "アカウント" },
-        accountDesc: { en: "Log in or sign up to save your points, best scores and mistakes. Accounts are kept on this device only.", bn: "আপনার পয়েন্ট, সেরা স্কোর ও ভুলগুলো সংরক্ষণ করতে লগ ইন বা সাইন আপ করুন। অ্যাকাউন্ট শুধু এই ডিভাইসেই থাকে।", ja: "ポイント・ベストスコア・間違いを保存するにはログイン／新規登録を。アカウントはこの端末内にのみ保存されます。" },
+        accountDesc: { en: "Log in or sign up to save your points, best scores and mistakes — your account works on any device.", bn: "আপনার পয়েন্ট, সেরা স্কোর ও ভুলগুলো সংরক্ষণ করতে লগ ইন বা সাইন আপ করুন — আপনার অ্যাকাউন্ট যেকোনো ডিভাইসে কাজ করবে।", ja: "ポイント・ベストスコア・間違いを保存するにはログイン／新規登録を。アカウントはどの端末でも使えます。" },
         sessionPoints: { en: "Session points", bn: "সেশনের পয়েন্ট", ja: "セッションポイント" },
         points: { en: "Points", bn: "পয়েন্ট", ja: "ポイント" },
         username: { en: "Username", bn: "ব্যবহারকারীর নাম", ja: "ユーザー名" },
         password: { en: "Password", bn: "পাসওয়ার্ড", ja: "パスワード" },
-        passwordHint: { en: "At least 4 characters", bn: "কমপক্ষে ৪ অক্ষর", ja: "4文字以上" },
+        passwordHint: { en: "At least 6 characters", bn: "কমপক্ষে ৬ অক্ষর", ja: "6文字以上" },
         login: { en: "Log in", bn: "লগ ইন", ja: "ログイン" },
         signup: { en: "Sign up", bn: "নতুন অ্যাকাউন্ট", ja: "新規登録" },
         continueGuest: { en: "Continue as guest", bn: "গেস্ট হিসেবে চালিয়ে যান", ja: "ゲストとして続ける" },
@@ -9894,10 +10150,23 @@
         trackLockedNote: { en: "This track's questions are all beyond Parts 1–3, so guests can't practise it yet. Log in or sign up to unlock the full set.", bn: "এই ট্র্যাকের সব প্রশ্ন পর্ব ১–৩-এর বাইরে, তাই গেস্টরা এখনও এটি অনুশীলন করতে পারবেন না। পুরো সেট আনলক করতে লগ ইন বা সাইন আপ করুন।", ja: "このトラックの問題はすべてパート1〜3より先にあるため、ゲストはまだ練習できません。全セットを解放するにはログインまたは新規登録をしてください。" },
         loggedIn: { en: "Logged in", bn: "লগ ইন করা আছে", ja: "ログイン中" },
         logout: { en: "Log out", bn: "লগ আউট", ja: "ログアウト" },
-        errEmpty: { en: "Please enter a username and a password.", bn: "ব্যবহারকারীর নাম ও পাসওয়ার্ড লিখুন।", ja: "ユーザー名とパスワードを入力してください。" },
-        errDup: { en: "That username is already taken — log in instead, or pick another name.", bn: "এই নামটি ইতিমধ্যে নেওয়া হয়েছে — লগ ইন করুন, অথবা অন্য নাম বেছে নিন।", ja: "そのユーザー名は既に使われています。ログインするか、別の名前を選んでください。" },
-        errShort: { en: "Password must be at least 4 characters.", bn: "পাসওয়ার্ড কমপক্ষে ৪ অক্ষরের হতে হবে।", ja: "パスワードは4文字以上にしてください。" },
-        errWrong: { en: "Wrong username or password.", bn: "নাম বা পাসওয়ার্ড ভুল।", ja: "ユーザー名またはパスワードが違います。" },
+        errEmpty: { en: "Please enter your email and a password.", bn: "আপনার ইমেইল ও পাসওয়ার্ড লিখুন।", ja: "メールアドレスとパスワードを入力してください。" },
+        errDup: { en: "That email is already registered — log in instead.", bn: "এই ইমেইলটি ইতিমধ্যে নিবন্ধিত — লগ ইন করুন।", ja: "そのメールアドレスは既に登録されています。ログインしてください。" },
+        errShort: { en: "Password must be at least 6 characters.", bn: "পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।", ja: "パスワードは6文字以上にしてください。" },
+        errWrong: { en: "Wrong email or password.", bn: "ইমেইল বা পাসওয়ার্ড ভুল।", ja: "メールアドレスまたはパスワードが違います。" },
+        email: { en: "Email", bn: "ইমেইল", ja: "メールアドレス" },
+        displayName: { en: "Display name (only for sign up)", bn: "প্রদর্শনের নাম (শুধু সাইন আপের জন্য)", ja: "表示名（新規登録のときだけ）" },
+        forgotPw: { en: "Forgot password?", bn: "পাসওয়ার্ড ভুলে গেছেন?", ja: "パスワードをお忘れですか？" },
+        onlineNote: { en: "Accounts are now online accounts. If you had an account on this device before, please sign up again with your email — your progress saved on this device will be carried over.", bn: "অ্যাকাউন্ট এখন অনলাইন অ্যাকাউন্ট। এই ডিভাইসে আগে অ্যাকাউন্ট থাকলে ইমেইল দিয়ে আবার সাইন আপ করুন — এই ডিভাইসে সংরক্ষিত অগ্রগতি সঙ্গে চলে আসবে।", ja: "アカウントはオンラインアカウントになりました。この端末で以前アカウントを持っていた方は、メールアドレスでもう一度新規登録してください。この端末に保存された進捗は引き継がれます。" },
+        errEmail: { en: "Please enter a valid email address.", bn: "সঠিক একটি ইমেইল ঠিকানা লিখুন।", ja: "正しいメールアドレスを入力してください。" },
+        errName: { en: "Please enter a display name to sign up.", bn: "সাইন আপ করতে একটি প্রদর্শনের নাম লিখুন।", ja: "新規登録には表示名を入力してください。" },
+        errNet: { en: "Accounts need an internet connection. You can keep practising as a guest meanwhile.", bn: "অ্যাকাউন্টের জন্য ইন্টারনেট সংযোগ দরকার। ততক্ষণ গেস্ট হিসেবে অনুশীলন চালিয়ে যেতে পারেন।", ja: "アカウントにはインターネット接続が必要です。その間はゲストとして練習を続けられます。" },
+        errGeneric: { en: "Something went wrong — please try again.", bn: "কিছু একটা সমস্যা হয়েছে — আবার চেষ্টা করুন।", ja: "問題が発生しました。もう一度お試しください。" },
+        checkEmail: { en: "Almost there — check your email and tap the confirmation link, then log in.", bn: "প্রায় হয়ে গেছে — আপনার ইমেইল চেক করে নিশ্চিতকরণ লিংকে চাপ দিন, তারপর লগ ইন করুন।", ja: "あと少しです。メールを確認して確認リンクをタップしてからログインしてください。" },
+        resetSent: { en: "Password reset email sent — check your inbox and follow its link.", bn: "পাসওয়ার্ড রিসেটের ইমেইল পাঠানো হয়েছে — ইনবক্স চেক করে লিংকটি অনুসরণ করুন।", ja: "パスワード再設定メールを送信しました。受信箱を確認してリンクを開いてください。" },
+        setNewPw: { en: "Set new password", bn: "নতুন পাসওয়ার্ড সেট করুন", ja: "新しいパスワードを設定" },
+        recoveryNote: { en: "Enter a new password below, then tap “Set new password”.", bn: "নিচে নতুন পাসওয়ার্ড লিখে “নতুন পাসওয়ার্ড সেট করুন” চাপুন।", ja: "下に新しいパスワードを入力し、「新しいパスワードを設定」をタップしてください。" },
+        pwUpdated: { en: "Password updated — you're logged in.", bn: "পাসওয়ার্ড আপডেট হয়েছে — আপনি লগ ইন করেছেন।", ja: "パスワードを更新しました。ログイン済みです。" },
         trueFalseTitle: { en: "True or False?", bn: "সত্য নাকি মিথ্যা?", ja: "○か×か？" },
         intro: { en: "Read each statement and tap TRUE or FALSE — just like the real Japanese written test.", bn: "প্রতিটি বাক্য পড়ে সত্য বা মিথ্যা চাপুন — আসল জাপানি লিখিত পরীক্ষার মতোই।", ja: "各文を読んで「正しい」か「間違い」かを選んでください。本試験と同じ形式です。" },
         questionPart: { en: "Question part", bn: "প্রশ্নের পর্ব", ja: "パート" },
@@ -10431,10 +10700,13 @@
         setText("acct-title", t("account"));
         setText("acct-desc", t("accountDesc"));
         setText("guest-points-label", t("sessionPoints"));
-        setText("user-label", t("username"));
+        setText("user-label", t("email"));
+        setText("name-label", t("displayName"));
         setText("pass-label", t("password"));
         var pass = document.getElementById("acct-pass"); if (pass) pass.placeholder = t("passwordHint");
-        setText("btn-login", t("login"));
+        setText("btn-login", recoveryMode ? t("setNewPw") : t("login"));
+        setText("btn-forgot", t("forgotPw"));
+        setText("acct-legacy-note", t("onlineNote"));
         setText("btn-signup", t("signup"));
         setText("btn-auth-guest", t("continueGuest"));
         setText("guest-note", t("guestNote"));
