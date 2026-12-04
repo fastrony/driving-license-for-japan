@@ -85,12 +85,6 @@
       }
       header.app .wrap { padding-bottom: 0; }
       .flag-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
-      .flag-dot {
-        width: 26px; height: 26px; border-radius: 50%;
-        background: #fff; display: grid; place-items: center; flex: none;
-      }
-      .flag-dot::after { content: ""; width: 13px; height: 13px; border-radius: 50%; background: #bc002d; }
-      .part-label { font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--header-ink-2); }
       h1 { font-size: 26px; line-height: 1.2; margin: 0 0 4px; font-weight: 800; }
       .subtitle { margin: 0; color: var(--header-ink-2); font-size: 15px; }
       .subtitle .bn { color: var(--header-ink); }
@@ -729,6 +723,11 @@
       .nav-row-label { display: block; font-weight: 700; font-size: 16px; line-height: 1.3; }
       .nav-row-sub { display: block; font-size: 13px; color: var(--ink-2); font-weight: 600; margin-top: 1px; line-height: 1.4; }
       .nav-chev { flex: none; font-size: 20px; line-height: 1; color: var(--ink-2); }
+      .creator-line { font-size: 15px; font-weight: 600; margin: 2px 0 12px; }
+      .creator-fb { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; font-weight: 700; min-height: 48px; }
+      .creator-fb:active { background: var(--surface); }
+      .creator-fb .fb-ic { flex: none; }
+      .creator-fb .nav-chev { margin-left: auto; }
       #btn-part-select.open .part-select-chev { transform: rotate(180deg); }
       .nav-count {
         flex: none; background: var(--bad-soft); color: var(--bad); font-weight: 800;
@@ -975,6 +974,25 @@
       .tb-fill.vlow { background: #7f1d1d; }
       .btn-gold { background: linear-gradient(180deg, #f6c945, #e3a008); color: #3a2a00; border: 1px solid #b97e04; font-weight: 800; width: 100%; }
       textarea.acct-input { resize: vertical; }
+      /* ---------- v5: report a question ---------- */
+      .report-mini { margin-left: 8px; }
+      .report-overlay { position: fixed; inset: 0; z-index: 200; background: rgba(10, 25, 20, .5); display: flex; align-items: flex-end; justify-content: center; }
+      .report-overlay[hidden] { display: none; }
+      .report-sheet { background: var(--surface); color: var(--ink); width: 100%; max-width: 560px; max-height: 88vh; overflow-y: auto; border-radius: 18px 18px 0 0; padding: 20px 18px calc(18px + env(safe-area-inset-bottom)); box-shadow: 0 -10px 34px rgba(0,0,0,.28); box-sizing: border-box; }
+      @media (min-width: 640px) { .report-overlay { align-items: center; padding: 18px; box-sizing: border-box; } .report-sheet { border-radius: 18px; } }
+      .report-sheet h3 { margin: 0 0 6px; font-size: 19px; }
+      .report-q { font-size: 14px; line-height: 1.5; color: var(--ink-2); background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin: 10px 0 14px; }
+      .report-reasons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+      .report-chip { font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; background: var(--surface); color: var(--ink-2); border: 1.5px solid var(--line); border-radius: 999px; padding: 7px 13px; min-height: 38px; }
+      .report-chip[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+      .report-field { margin-top: 13px; }
+      .report-field label { display: block; font-size: 13px; font-weight: 700; color: var(--ink-2); margin-bottom: 5px; }
+      .report-field textarea, .report-field input { width: 100%; box-sizing: border-box; font: inherit; font-size: 15px; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); }
+      .report-error { color: var(--bad); font-size: 14px; font-weight: 700; margin: 12px 0 0; }
+      .report-actions { display: flex; gap: 10px; margin-top: 16px; }
+      .report-actions .btn { flex: 1; }
+      .report-thanks { text-align: center; font-size: 16px; font-weight: 700; padding: 16px 4px 4px; margin: 0; }
+
     </style>
   </head>
   <body>
@@ -987,10 +1005,6 @@
           <button type="button" class="sound-btn" id="btn-sound" aria-label="Sound on" aria-pressed="true"></button>
           <button type="button" class="lang-btn" id="btn-lang" aria-haspopup="true" aria-expanded="false" aria-controls="lang-menu"><span aria-hidden="true">🌐</span><span id="lang-btn-label">English</span><span aria-hidden="true">▾</span></button>
           <div class="lang-menu" id="lang-menu" role="menu" hidden></div>
-        </div>
-        <div class="flag-row">
-          <span class="flag-dot" aria-hidden="true"></span>
-          <span class="part-label" id="part-label">Part 1 · 50 questions</span>
         </div>
         <h1 id="app-title">Japan Driving License Practice</h1>
         <p class="subtitle" id="app-subtitle">True / False practice for the Japanese written test</p>
@@ -1216,11 +1230,6 @@
               <span class="nav-row-text"><span class="nav-row-label" id="btn-signs-label">Learn the signs</span></span>
               <span class="nav-chev" aria-hidden="true">›</span>
             </button>
-            <button type="button" class="nav-row" id="btn-review">
-              <svg class="sec-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3.5h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2v-14Z"/><path d="M22 3.5h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7v-14Z"/></svg>
-              <span class="nav-row-text"><span class="nav-row-label" id="btn-review-label">All questions &amp; answers</span></span>
-              <span class="nav-chev" aria-hidden="true">›</span>
-            </button>
             <button type="button" class="nav-row" id="btn-rules">
               <svg class="sec-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="4.5" width="13" height="16.5" rx="2"/><path d="M9.5 4.5v-1A1.5 1.5 0 0 1 11 2h2a1.5 1.5 0 0 1 1.5 1.5v1"/><path d="m9.2 13.8 2 2 3.8-4.3"/></svg>
               <span class="nav-row-text"><span class="nav-row-label" id="btn-rules-label">Rules at a Glance</span></span>
@@ -1250,6 +1259,7 @@
 
       <!-- ============ SIGN LAB ============ -->
       <section id="screen-signlab" hidden>
+        <button class="link-btn" id="btn-signlab-back" type="button">← Back to home</button>
         <div class="card">
           <h2><svg class="sec-ic ic-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="2.6" width="8" height="18.8" rx="4"/><circle cx="12" cy="7" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="17" r="1.5" fill="currentColor" stroke="none"/></svg><span id="signlab-title">Sign Lab</span></h2>
           <p class="muted" id="signlab-intro"></p>
@@ -1275,11 +1285,11 @@
             <span class="nav-chev" aria-hidden="true">›</span>
           </button>
         </div>
-        <button class="link-btn" id="btn-signlab-back" type="button">← Back to home</button>
       </section>
 
       <!-- ============ SIGN QUIZ ============ -->
       <section id="screen-signquiz" hidden>
+        <button class="link-btn" id="btn-sq-back" type="button">← Back</button>
         <div class="quiz-top">
           <span class="q-count" id="sq-count"></span>
           <span class="score-chip" id="sq-known-chip"></span>
@@ -1308,11 +1318,11 @@
             <button class="btn btn-ghost" id="btn-sq-tolab" type="button">Back to Sign Lab</button>
           </div>
         </div>
-        <button class="link-btn" id="btn-sq-back" type="button">← Back</button>
       </section>
 
       <!-- ============ SIGN MEANINGS QUIZ (Sign Lab) ============ -->
       <section id="screen-signmc" hidden>
+        <button class="link-btn" id="btn-mc-back" type="button">← Back</button>
         <div class="quiz-top">
           <span class="q-count" id="mc-count"></span>
         </div>
@@ -1341,11 +1351,11 @@
             <button class="btn btn-ghost" id="btn-mc-tolab" type="button">Back to Sign Lab</button>
           </div>
         </div>
-        <button class="link-btn" id="btn-mc-back" type="button">← Back</button>
       </section>
 
       <!-- ============ PROCESS GUIDE ============ -->
       <section id="screen-process" hidden>
+        <button class="link-btn" id="btn-process-back" type="button">← Back to home</button>
         <div class="card">
           <h2><svg class="sec-ic ic-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="19" r="2.4"/><circle cx="18" cy="5" r="2.4"/><path d="M8.4 19H15a3 3 0 0 0 0-6h-6a3 3 0 0 1 0-6h.6"/></svg><span id="process-title">Process Guide</span></h2>
           <p class="muted" id="process-intro"></p>
@@ -1362,11 +1372,11 @@
               <span class="nav-chev" aria-hidden="true">›</span>
             </button>
         </div>
-        <button class="link-btn" id="btn-process-back" type="button">← Back to home</button>
       </section>
 
       <!-- ============ PROFILE & PROGRESS ============ -->
       <section id="screen-profile" hidden>
+        <button class="link-btn" id="btn-profile-back" type="button">← Back to home</button>
         <div id="account-card">
             <div class="acct-row" id="acct-loggedout">
               <span class="acct-avatar" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="9.8" r="3.1"/><path d="M5.9 18.7c1.3-2.6 3.5-3.9 6.1-3.9s4.8 1.3 6.1 3.9"/></svg></span>
@@ -1448,39 +1458,45 @@
           <p class="acct-notice" id="sub-ok" role="status" hidden></p>
           <button class="btn btn-primary" id="btn-sub-submit" type="button" style="margin-top:12px;">Submit question</button>
         </div>
-        <button class="link-btn" id="btn-profile-back" type="button">← Back to home</button>
+        <!-- About the creator -->
+        <div class="card" id="creator-card" style="margin-top:16px;">
+          <h2><svg class="sec-ic ic-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="9.8" r="3.1"/><path d="M5.9 18.7c1.3-2.6 3.5-3.9 6.1-3.9s4.8 1.3 6.1 3.9"/></svg><span id="creator-title">About the creator</span></h2>
+          <p class="creator-line" id="creator-line">Created by Rony</p>
+          <a class="creator-fb" id="creator-fb-link" href="https://facebook.com/fastrony" target="_blank" rel="noopener"><svg class="fb-ic" width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#1877F2"/><path d="M15.9 12.6h-2.3v6.9h-2.9v-6.9H8.6V9.9h2.1V8.1c0-2.2 1.3-3.4 3.4-3.4.7 0 1.4.1 1.9.1v2.3h-1.3c-1 0-1.2.5-1.2 1.2v1.6h2.6l-.2 2.7z" fill="#fff"/></svg><span id="creator-fb-label">Rony on Facebook</span><span class="nav-chev" aria-hidden="true">›</span></a>
+        </div>
       </section>
 
       <!-- ============ LEADERBOARD ============ -->
       <section id="screen-leaderboard" hidden>
+        <button class="link-btn" id="btn-lb-back" type="button">← Back to home</button>
         <div class="card">
           <h2><svg class="sec-ic ic-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8"/><path d="M12 17.2V21"/><path d="M7 4h10v5.6a5 5 0 0 1-10 0V4Z"/><path d="M7 5.6H4.6A1.6 1.6 0 0 0 3 7.2c0 2.1 1.7 3.6 4 3.6"/><path d="M17 5.6h2.4A1.6 1.6 0 0 1 21 7.2c0 2.1-1.7 3.6-4 3.6"/></svg><span id="lb-title">Leaderboard</span></h2>
           <p class="muted" id="lb-intro"></p>
           <p class="lb-note" id="lb-note" hidden></p>
           <div id="lb-body"></div>
         </div>
-        <button class="link-btn" id="btn-lb-back" type="button">← Back to home</button>
       </section>
 
       <!-- ============ FLAGGED QUESTIONS ============ -->
       <section id="screen-flagged" hidden>
+        <button class="link-btn" id="btn-flagged-back" type="button">← Back to home</button>
         <div class="card">
           <h2><svg class="sec-ic ic-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 21.5v-17"/><path d="M5.5 4.8c4-2.2 6.8 1.8 12.5 0v8.4c-5.7 1.8-8.5-2.2-12.5 0"/></svg><span id="flagged-title">Flagged questions</span></h2>
           <p class="muted" id="flagged-empty" hidden>No flagged questions yet — tap the flag on any question to save it here.</p>
           <button class="btn btn-primary" id="btn-practice-flagged" type="button" hidden>Practice flagged</button>
           <div id="flagged-list" style="margin-top:12px;"></div>
         </div>
-        <button class="link-btn" id="btn-flagged-back" type="button">← Back to home</button>
       </section>
 
       <!-- ============ STUDY PLAN ============ -->
       <section id="screen-plan" hidden>
-        <div id="plan-body"></div>
         <button class="link-btn" id="btn-plan-back" type="button">← Back to home</button>
+        <div id="plan-body"></div>
       </section>
 
       <!-- ============ GLOSSARY ============ -->
       <section id="screen-glossary" hidden>
+        <button class="link-btn" id="btn-gloss-back" type="button">← Back to home</button>
         <div class="card">
           <h2><svg class="sec-ic ic-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5h9"/><path d="M8.5 3.5v2c0 3.4-1.9 6.4-4.4 8.3"/><path d="M6.2 8.8c1 2.4 2.9 4.8 5.8 6.2"/><path d="m12.8 20.5 4.2-9.5 4.2 9.5"/><path d="M14.2 17.3h5.6"/></svg><span id="gloss-title">Glossary</span></h2>
           <p class="muted" id="gloss-intro"></p>
@@ -1488,7 +1504,6 @@
           <div id="gloss-list"></div>
           <p class="muted" id="gloss-empty" hidden style="margin-top:14px;"></p>
         </div>
-        <button class="link-btn" id="btn-gloss-back" type="button">← Back to home</button>
       </section>
 
       <!-- ============ BOTTOM TAB BAR ============ -->
@@ -1505,6 +1520,7 @@
       <!-- ============ AUTH (full screen — home is hidden while this is open;
            also the entry screen on a fresh start with no remembered session) ============ -->
       <section id="screen-auth">
+        <button class="link-btn" id="btn-auth-back" type="button">← Back to home</button>
         <div class="card">
           <h2><svg class="sec-ic ic-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="9.8" r="3.1"/><path d="M5.9 18.7c1.3-2.6 3.5-3.9 6.1-3.9s4.8 1.3 6.1 3.9"/></svg><span id="auth-title">Account</span></h2>
           <p class="muted" id="auth-desc">Log in or sign up to save your points, best scores and mistakes — your account works on any device.</p>
@@ -1522,7 +1538,6 @@
           <button class="link-btn" id="btn-forgot" type="button" style="margin-top:10px;">Forgot password?</button>
           <p class="muted" id="acct-legacy-note" style="margin-top:12px;">Accounts are now online accounts. If you had an account on this device before, please sign up again with your email — your progress saved on this device will be carried over.</p>
         </div>
-        <button class="link-btn" id="btn-auth-back" type="button">← Back to home</button>
       </section>
 
       <!-- ============ QUIZ ============ -->
@@ -1538,7 +1553,7 @@
         <div class="progress" aria-hidden="true"><div id="progress-bar" style="width:0%"></div></div>
 
         <div class="card" id="quiz-card">
-          <div class="flag-row"><button type="button" class="flag-btn" id="btn-flag" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 21.5v-17"/><path d="M5.5 4.8c4-2.2 6.8 1.8 12.5 0v8.4c-5.7 1.8-8.5-2.2-12.5 0"/></svg><span id="flag-label">Flag</span></button></div>
+          <div class="flag-row"><button type="button" class="flag-btn" id="btn-flag" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 21.5v-17"/><path d="M5.5 4.8c4-2.2 6.8 1.8 12.5 0v8.4c-5.7 1.8-8.5-2.2-12.5 0"/></svg><span id="flag-label">Flag</span></button><button type="button" class="flag-btn report-btn" id="btn-report"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4 2.8 20h18.4L12 4Z"/><path d="M12 10v4.4"/><path d="M12 17.4v.2"/></svg><span id="report-label">Report</span></button></div>
           <div id="q-imgs"></div>
           <div id="q-text"><p class="q-single"></p></div>
 
@@ -1609,22 +1624,10 @@
         </div>
       </section>
 
-      <!-- ============ REVIEW ALL ============ -->
-      <section id="screen-review" hidden>
-        <div class="card">
-          <h2><svg class="sec-ic ic-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3.5h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2v-14Z"/><path d="M22 3.5h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7v-14Z"/></svg><span id="review-title">All 50 questions</span></h2>
-          <p class="muted" id="review-intro">The correct answer is shown under each question.</p>
-          <div class="lock-notice" id="review-guest-note" hidden>
-            <p id="review-guest-text">You're browsing as a guest, so this list only includes Parts 1–3. Log in to unlock all 124 parts.</p>
-            <button class="btn btn-primary" id="btn-review-login" type="button">Log in / Sign up</button>
-          </div>
-          <div id="review-list"></div>
-        </div>
-        <button class="link-btn" id="btn-review-back" type="button">← Back to home</button>
-      </section>
 
       <!-- ============ SIGNS (learning only) ============ -->
       <section id="screen-signs" hidden>
+        <button class="link-btn" id="btn-signs-back" type="button">← Back to home</button>
         <div class="card">
           <h2><svg class="sec-ic ic-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2 20.8 12 12 20.8 3.2 12 12 3.2Z"/><path d="M12 8v4.6"/><path d="M12 16.4v.2"/></svg><span id="signs-title">Road signs chart</span></h2>
           <p class="muted" id="signs-intro">Learn the signs by colour and shape first — then each sign is easy. This chart is for learning only; it is not part of any quiz.</p>
@@ -1638,53 +1641,53 @@
         <div class="card" style="margin-top:16px;">
           <div id="signs-list"></div>
         </div>
-        <button class="link-btn" id="btn-signs-back" type="button">← Back to home</button>
       </section>
 
       <!-- ============ EXAM DAY GUIDE (learning only) ============ -->
       <section id="screen-guide" hidden>
-        <div id="guide-body"></div>
         <button class="link-btn" id="btn-guide-back" type="button">← Back to home</button>
+        <div id="guide-body"></div>
       </section>
 
       <!-- ============ CONVERSION GUIDE (learning only) ============ -->
       <section id="screen-cguide" hidden>
-        <div id="cguide-body"></div>
         <button class="link-btn" id="btn-cguide-back" type="button">← Back to home</button>
+        <div id="cguide-body"></div>
       </section>
 
       <!-- ============ RULES AT A GLANCE (learning only) ============ -->
       <section id="screen-rules" hidden>
-        <div id="rules-body"></div>
         <button class="link-btn" id="btn-rules-back" type="button">← Back to home</button>
+        <div id="rules-body"></div>
       </section>
 
       <!-- ============ RULES OF THE ROAD — STUDY: CHAPTER LIST (learning only) ============ -->
       <section id="screen-book" hidden>
-        <div id="book-body"></div>
         <button class="link-btn" id="btn-book-back" type="button">← Back to home</button>
+        <div id="book-body"></div>
       </section>
 
       <!-- ============ RULES OF THE ROAD — STUDY: CHAPTER (learning only) ============ -->
       <section id="screen-chapter" hidden>
-        <div id="chapter-body"></div>
         <button class="link-btn" id="btn-chapter-back" type="button">← Back to chapters</button>
+        <div id="chapter-body"></div>
       </section>
 
       <!-- ============ JAF TRAFFIC RULES TRAINING: LESSON LIST (learning only) ============ -->
       <section id="screen-jaf" hidden>
-        <div id="jaf-body"></div>
         <button class="link-btn" id="btn-jaf-back" type="button">← Back to home</button>
+        <div id="jaf-body"></div>
       </section>
 
       <!-- ============ JAF TRAFFIC RULES TRAINING: LESSON (learning only) ============ -->
       <section id="screen-jaf-lesson" hidden>
-        <div id="jaf-lesson-body"></div>
         <button class="link-btn" id="btn-jaf-lesson-back" type="button">← Back to lessons</button>
+        <div id="jaf-lesson-body"></div>
       </section>
 
       <!-- ============ GOAL PICKER (onboarding) ============ -->
       <section id="screen-goal" hidden>
+        <button class="link-btn" id="btn-goal-back" type="button" hidden>← Back to home</button>
         <div class="card">
           <h2 id="goal-heading">What are you aiming for?</h2>
           <p class="muted" id="goal-sub">Choose your goal and the app will put the right practice first. Everything stays open — you can use every part and section, and change your goal anytime.</p>
@@ -1718,11 +1721,11 @@
             <button class="link-btn" id="btn-goal-skip" type="button">Just looking around</button>
           </div>
         </div>
-        <button class="link-btn" id="btn-goal-back" type="button" hidden>← Back to home</button>
       </section>
 
       <!-- ============ TRACK RUN SETUP ============ -->
       <section id="screen-track" hidden>
+        <button class="link-btn" id="btn-track-back" type="button">← Back to home</button>
         <div class="card">
           <h2 id="track-title">Conversion</h2>
           <p class="muted" id="track-pool-line"></p>
@@ -1742,11 +1745,40 @@
           <button class="btn btn-primary" id="btn-track-start" type="button" style="margin-top:16px;">Start</button>
           <button class="btn btn-primary" id="btn-track-login" type="button" style="margin-top:16px;" hidden>Log in / Sign up</button>
         </div>
-        <button class="link-btn" id="btn-track-back" type="button">← Back to home</button>
       </section>
 
       <footer><span id="footer-text">6,152 questions in one hundred twenty-four parts: Parts 1–123 (50 each) and Part 124 (2 questions).</span></footer>
     </main>
+    <div class="report-overlay" id="report-overlay" hidden>
+      <div class="report-sheet" role="dialog" aria-modal="true" aria-labelledby="report-title">
+        <div id="report-form-view">
+          <h3 id="report-title">Report this question</h3>
+          <div class="report-q" id="report-q-text"></div>
+          <p class="field-label" id="report-reason-label" style="margin:0;">What's wrong?</p>
+          <div class="report-reasons" id="report-reasons" role="group" aria-labelledby="report-reason-label"></div>
+          <div class="report-field">
+            <label for="report-comment" id="report-comment-label">Tell us what's wrong (optional)</label>
+            <textarea id="report-comment" rows="3"></textarea>
+          </div>
+          <div class="report-field">
+            <label for="report-name" id="report-name-label">Your name (optional)</label>
+            <input id="report-name" type="text" autocomplete="name">
+          </div>
+          <p class="report-error" id="report-error" hidden></p>
+          <div class="report-actions">
+            <button class="btn btn-ghost" id="btn-report-cancel" type="button">Cancel</button>
+            <button class="btn btn-primary" id="btn-report-send" type="button">Send report</button>
+          </div>
+        </div>
+        <div id="report-thanks-view" hidden>
+          <p class="report-thanks" id="report-thanks-text">Thanks — your report was sent. We'll take a look.</p>
+          <div class="report-actions">
+            <button class="btn btn-primary" id="btn-report-done" type="button">Done</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <canvas id="confetti-canvas" hidden aria-hidden="true"></canvas>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -9853,8 +9885,6 @@
         if (typeof buildPartPanel === "function") buildPartPanel();
         if (typeof buildTopicPanel === "function") buildTopicPanel();
         if (rec) hideLockNotice();
-        var rn = document.getElementById("review-guest-note");
-        if (rn) rn.hidden = !!rec;
       }
       /* ----- Guest lock notice + full-screen auth ----- */
       function showLockNotice() {
@@ -9913,8 +9943,6 @@
         if (lockLogin) lockLogin.addEventListener("click", openAuth);
         var dismiss = document.getElementById("btn-lock-dismiss");
         if (dismiss) dismiss.addEventListener("click", hideLockNotice);
-        var reviewLogin = document.getElementById("btn-review-login");
-        if (reviewLogin) reviewLogin.addEventListener("click", openAuth);
         var trackLogin = document.getElementById("btn-track-login");
         if (trackLogin) trackLogin.addEventListener("click", openAuth);
         var guestBtn = document.getElementById("btn-auth-guest");
@@ -10428,7 +10456,6 @@
         var current = document.getElementById("part-select-current");
         if (current) current.textContent = partHeaderText(curSet());
         refreshPartBestBadges();
-        $("part-label").textContent = partHeaderText(curSet());
         $("stat-count").textContent = locNum(curQuestions().length);
         $("stat-pass").textContent = locNum(passMark()) + "/" + locNum(curQuestions().length);
         var runLen = assembleRun(setIdx, runCount).length;
@@ -10633,8 +10660,6 @@
         var pool = topicPoolQuestions(currentTopicId);
         var current = document.getElementById("topic-select-current");
         if (current) current.textContent = topicName(currentTopicId) + " · " + fmt("topicMeta", { n: pool.length });
-        var pl = $("part-label");
-        if (pl) pl.textContent = topicName(currentTopicId);
         $("stat-count").textContent = locNum(pool.length);
         $("stat-pass").textContent = locNum(passMarkFor(pool.length)) + "/" + locNum(pool.length);
         var runLen = Math.min(runCount, pool.length);
@@ -11063,6 +11088,23 @@
         drillWeakest: { en: "Drill weakest topic: {name}", bn: "দুর্বলতম টপিক অনুশীলন: {name}", ja: "一番弱いトピックを練習: {name}" },
         flagLabel: { en: "Flag", bn: "ফ্ল্যাগ", ja: "フラグ" },
         flaggedLabel: { en: "Flagged", bn: "ফ্ল্যাগ করা", ja: "フラグ済み" },
+        report: { en: "Report", bn: "রিপোর্ট", ja: "報告" },
+        reportTitle: { en: "Report this question", bn: "এই প্রশ্নটি রিপোর্ট করুন", ja: "この問題を報告" },
+        reportReasonQ: { en: "What's wrong?", bn: "কী সমস্যা?", ja: "何が問題ですか？" },
+        reportReasonWrong: { en: "Wrong answer", bn: "ভুল উত্তর", ja: "答えが間違っている" },
+        reportReasonTranslation: { en: "Bad translation", bn: "খারাপ অনুবাদ", ja: "翻訳がおかしい" },
+        reportReasonTypo: { en: "Typo or wording", bn: "বানান বা শব্দচয়ন", ja: "誤字・表現の問題" },
+        reportReasonImage: { en: "Broken image or sign", bn: "ছবি বা সাইন ভাঙা", ja: "画像・標識が表示されない" },
+        reportReasonOther: { en: "Other problem", bn: "অন্য সমস্যা", ja: "その他の問題" },
+        reportCommentLabel: { en: "Tell us what's wrong (optional)", bn: "কী সমস্যা তা লিখুন (ঐচ্ছিক)", ja: "詳しく教えてください（任意）" },
+        reportNameLabel: { en: "Your name (optional)", bn: "আপনার নাম (ঐচ্ছিক)", ja: "お名前（任意）" },
+        reportSend: { en: "Send report", bn: "রিপোর্ট পাঠান", ja: "報告を送信" },
+        reportSending: { en: "Sending…", bn: "পাঠানো হচ্ছে…", ja: "送信中…" },
+        reportCancel: { en: "Cancel", bn: "বাতিল", ja: "キャンセル" },
+        reportNeedReason: { en: "Please choose a reason first.", bn: "আগে একটি কারণ বেছে নিন।", ja: "まず理由を選んでください。" },
+        reportFailed: { en: "Couldn't send — check your connection and try again.", bn: "পাঠানো যায়নি — সংযোগ দেখে আবার চেষ্টা করুন।", ja: "送信できませんでした — 接続を確認してもう一度お試しください。" },
+        reportThanks: { en: "Thanks — your report was sent. We'll take a look.", bn: "ধন্যবাদ — আপনার রিপোর্ট পাঠানো হয়েছে। আমরা দেখে নেব।", ja: "ありがとうございます — 報告を送信しました。確認します。" },
+        reportDone: { en: "Done", bn: "হয়ে গেছে", ja: "完了" },
         flaggedCount: { en: "Flagged: {n}", bn: "ফ্ল্যাগ করা: {n}", ja: "フラグ: {n}件" },
         flaggedTitle: { en: "Flagged questions", bn: "ফ্ল্যাগ করা প্রশ্ন", ja: "フラグした問題" },
         flaggedRunTitle: { en: "Flagged in this run", bn: "এই রানে ফ্ল্যাগ করা", ja: "このランでフラグした問題" },
@@ -11113,7 +11155,10 @@
         subThanks: { en: "Thanks — every submitted question is reviewed before it can appear in the app.", bn: "ধন্যবাদ — জমা দেওয়া প্রতিটি প্রশ্ন অ্যাপে আসার আগে যাচাই করা হয়।", ja: "ありがとうございます — 送信された問題はすべて、アプリに載る前に確認されます。" },
         subErrQuestion: { en: "Please write a question first.", bn: "আগে একটি প্রশ্ন লিখুন।", ja: "まず問題を書いてください。" },
         subErrName: { en: "Please add your name.", bn: "আপনার নাম যোগ করুন।", ja: "お名前を入力してください。" },
-        subErrNet: { en: "Couldn't send — check your connection and try again.", bn: "পাঠানো যায়নি — সংযোগ দেখে আবার চেষ্টা করুন।", ja: "送信できませんでした — 接続を確認してもう一度お試しください。" }
+        subErrNet: { en: "Couldn't send — check your connection and try again.", bn: "পাঠানো যায়নি — সংযোগ দেখে আবার চেষ্টা করুন।", ja: "送信できませんでした — 接続を確認してもう一度お試しください。" },
+        creatorTitle: { en: "About the creator", bn: "তৈরিকারী সম্পর্কে", ja: "作成者について" },
+        creatorLine: { en: "Created by Rony", bn: "তৈরি করেছেন Rony", ja: "作成者：Rony" },
+        creatorFb: { en: "Rony on Facebook", bn: "ফেসবুকে Rony", ja: "FacebookのRony" }
       };
       var uiMtCache = {};   // "code|key" -> translated UI string (MT languages, session cache)
       function locNum(v) {
@@ -11423,8 +11468,6 @@
         setText("lock-notice-text", t("guestLockNote"));
         setText("btn-lock-login", t("login") + " / " + t("signup"));
         setText("btn-lock-dismiss", t("notNow"));
-        setText("review-guest-text", t("reviewGuestNote"));
-        setText("btn-review-login", t("login") + " / " + t("signup"));
         setText("btn-auth-back", t("backHome"));
         setText("btn-track-login", t("login") + " / " + t("signup"));
         setText("loggedin-label", t("loggedIn"));
@@ -11443,7 +11486,6 @@
         setText("btn-practice-label", t("practice"));
         setText("btn-exam-label", t("exam"));
         setText("mistakes-label", t("mistakes"));
-        setText("btn-review-label", t("allQuestions"));
         setText("btn-signs-label", t("learnSigns"));
         setText("btn-guide-label", t("examGuide"));
         setText("btn-guide-back", t("backHome"));
@@ -11453,8 +11495,6 @@
         setText("btn-next", t("nextQuestion"));
         setText("tf-true-label", t("trueLabel"));
         setText("tf-false-label", t("falseLabel"));
-        setText("review-intro", t("reviewIntro"));
-        setText("btn-review-back", t("backHome"));
         setText("signs-title", t("signsTitle"));
         setText("signs-intro", t("signsIntro"));
         setText("fam-1", t("famRed"));
@@ -11579,6 +11619,7 @@
         setText("surprise-sub", t("surpriseSub"));
         setText("btn-prev", t("prevQuestion"));
         setText("autonext-label", t("autoNext"));
+        setText("report-label", t("report"));
         setText("furigana-label", t("furigana"));
         setText("furigana-hint", t("furiganaHint"));
         setText("flagged-label", t("flaggedTitle"));
@@ -11608,6 +11649,9 @@
         setText("sub-explain-label", t("subExplainLabel"));
         setText("sub-name-label", t("subNameLabel"));
         setText("btn-sub-submit", t("subSubmit"));
+        setText("creator-title", t("creatorTitle"));
+        setText("creator-line", t("creatorLine"));
+        setText("creator-fb-label", t("creatorFb"));
         var subSeg = document.getElementById("sub-ans-seg");
         if (subSeg) {
           var sb0 = subSeg.querySelector('[data-ans="true"]'); if (sb0) sb0.textContent = t("trueLabel");
@@ -11870,7 +11914,7 @@
       }
 
       var $ = function (id) { return document.getElementById(id); };
-      var screens = ["screen-home", "screen-auth", "screen-quiz", "screen-result", "screen-review", "screen-signs", "screen-guide", "screen-cguide", "screen-rules", "screen-book", "screen-chapter", "screen-goal", "screen-track", "screen-signlab", "screen-signquiz", "screen-process", "screen-profile", "screen-leaderboard", "screen-flagged", "screen-plan", "screen-glossary", "screen-jaf", "screen-jaf-lesson", "screen-signmc"];
+      var screens = ["screen-home", "screen-auth", "screen-quiz", "screen-result", "screen-signs", "screen-guide", "screen-cguide", "screen-rules", "screen-book", "screen-chapter", "screen-goal", "screen-track", "screen-signlab", "screen-signquiz", "screen-process", "screen-profile", "screen-leaderboard", "screen-flagged", "screen-plan", "screen-glossary", "screen-jaf", "screen-jaf-lesson", "screen-signmc"];
       function show(id) {
         screens.forEach(function (s) { $(s).hidden = s !== id; });
         // The tab bar belongs to the app shell; it stays out of the way only
@@ -12341,6 +12385,194 @@
       }
 
 
+      /* ---------- v5: report a question (Web3Forms -> email) ----------
+         A Report button sits next to the flag button on the quiz screen
+         and on every review block. It opens a small sheet: reason chips,
+         an optional comment and an optional name. The question context
+         (texts, part, topic, correct answer, user's answer, mode, UI
+         language, app version) rides along in the POST payload only --
+         the sheet itself shows nothing about correctness, so Exam/Mock
+         behaviour is unchanged and nothing leaks mid-exam. Guests can
+         report too; no sign-in is required. */
+      var REPORT_ACCESS_KEY = "c150c2ba-9929-4483-a2f1-58218c843305";
+      var REPORT_REASONS = [
+        { id: "wrong-answer", key: "reportReasonWrong" },
+        { id: "bad-translation", key: "reportReasonTranslation" },
+        { id: "typo-wording", key: "reportReasonTypo" },
+        { id: "broken-image", key: "reportReasonImage" },
+        { id: "other", key: "reportReasonOther" }
+      ];
+      var REPORT_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4 2.8 20h18.4L12 4Z"/><path d="M12 10v4.4"/><path d="M12 17.4v.2"/></svg>';
+      var reportCtx = null;      // { q, userAnswer: true|false|null, modeLabel }
+      var reportReason = null;   // chosen reason id, null until a chip is tapped
+      var reportSending = false;
+
+      function reportMiniHtml(q, userAns) {
+        var ansAttr = (userAns === undefined || userAns === null) ? "" : ' data-report-ans="' + (userAns ? "true" : "false") + '"';
+        return '<button type="button" class="flag-mini report-mini" data-report-q="' + escapeHtml(mistakeKey(q)) + '"' + ansAttr + ">" + REPORT_SVG + "<span>" + escapeHtml(t("report")) + "</span></button>";
+      }
+      function reportModeLabel() {
+        if (runKind === "mock") return "Mock exam";
+        if (runKind === "surprise") return "Surprise quiz";
+        if (runKind === "daily") return "Daily challenge";
+        if (runKind === "flagged") return "Flagged review";
+        if (runTopic) return mode === "exam" ? "Topic exam" : "Topic practice";
+        if (mode === "exam") return "Exam";
+        if (mode === "mistakes") return "Mistakes review";
+        return "Practice";
+      }
+      function reportQuestionShown(q) {
+        if (isMTLang(lang)) {
+          var cached = null;
+          try { cached = mtCache.get(mtKey(q, lang)); } catch (e) {}
+          return cached || q.en || "";
+        }
+        var txt = lang === "bn" ? q.bn : lang === "ja" ? q.ja : q.en;
+        return txt || q.en || "";
+      }
+      function reportReasonEn(id) {
+        for (var i = 0; i < REPORT_REASONS.length; i++) if (REPORT_REASONS[i].id === id) return UI[REPORT_REASONS[i].key].en;
+        return id || "";
+      }
+      function syncReportSend() {
+        var btn = $("btn-report-send");
+        if (!btn) return;
+        btn.disabled = reportSending || !reportReason;
+        btn.textContent = reportSending ? t("reportSending") : t("reportSend");
+      }
+      function selectReportReason(id) {
+        reportReason = id;
+        var wrap = $("report-reasons");
+        if (wrap) wrap.querySelectorAll("[data-reason]").forEach(function (b) {
+          b.setAttribute("aria-pressed", b.getAttribute("data-reason") === id ? "true" : "false");
+        });
+        var err = $("report-error");
+        if (err) err.hidden = true;
+        syncReportSend();
+      }
+      function openReport(q, userAnswer) {
+        if (!q) return;
+        reportCtx = { q: q, userAnswer: (userAnswer === undefined ? null : userAnswer), modeLabel: reportModeLabel() };
+        reportReason = null;
+        reportSending = false;
+        $("report-title").textContent = t("reportTitle");
+        $("report-reason-label").textContent = t("reportReasonQ");
+        $("report-comment-label").textContent = t("reportCommentLabel");
+        $("report-name-label").textContent = t("reportNameLabel");
+        $("btn-report-cancel").textContent = t("reportCancel");
+        $("report-thanks-text").textContent = t("reportThanks");
+        $("btn-report-done").textContent = t("reportDone");
+        $("report-q-text").textContent = reportQuestionShown(q);
+        var wrap = $("report-reasons");
+        wrap.innerHTML = "";
+        REPORT_REASONS.forEach(function (r) {
+          var b = document.createElement("button");
+          b.type = "button";
+          b.className = "report-chip";
+          b.setAttribute("aria-pressed", "false");
+          b.setAttribute("data-reason", r.id);
+          b.textContent = t(r.key);
+          b.addEventListener("click", function () { selectReportReason(r.id); });
+          wrap.appendChild(b);
+        });
+        $("report-comment").value = "";
+        $("report-name").value = currentUser ? ((currentProfile && currentProfile.name) || "") : (guestProfileName || "");
+        $("report-error").hidden = true;
+        $("report-form-view").hidden = false;
+        $("report-thanks-view").hidden = true;
+        syncReportSend();
+        $("report-overlay").hidden = false;
+      }
+      function closeReport() {
+        var ov = $("report-overlay");
+        if (ov) ov.hidden = true;
+        reportCtx = null;
+        reportSending = false;
+      }
+      function sendReport() {
+        if (reportSending || !reportCtx) return;
+        if (!reportReason) {
+          var err0 = $("report-error");
+          err0.textContent = t("reportNeedReason");
+          err0.hidden = false;
+          return;
+        }
+        var q = reportCtx.q;
+        var topicEn = (TOPIC_BY_ID[questionTopicId(q)] || TOPIC_BY_ID.mixed).en;
+        var pm = /(\d+)/.exec(q.part || "");
+        var payload = {
+          access_key: REPORT_ACCESS_KEY,
+          subject: "[App Report] " + reportReasonEn(reportReason) + " \u2014 " + topicEn,
+          from_name: "Driving License Practice JP",
+          reason: reportReasonEn(reportReason),
+          comment: $("report-comment").value.trim(),
+          name: $("report-name").value.trim(),
+          question_en: q.en || "",
+          question_shown: reportQuestionShown(q),
+          part: pm ? "Part " + pm[1] : (q.part || ""),
+          topic: topicEn,
+          correct_answer: q.answer ? "True" : "False",
+          user_answer: reportCtx.userAnswer === null ? "Not answered" : (reportCtx.userAnswer ? "True" : "False"),
+          mode: reportCtx.modeLabel,
+          language: lang,
+          app_version: "v5"
+        };
+        reportSending = true;
+        syncReportSend();
+        $("report-error").hidden = true;
+        var settled = false;
+        var ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+        var timer = setTimeout(function () { if (ctrl) { try { ctrl.abort(); } catch (e) {} } }, 15000);
+        function fail() {
+          if (settled) return; settled = true;
+          clearTimeout(timer);
+          reportSending = false;
+          syncReportSend();
+          var err = $("report-error");
+          err.textContent = t("reportFailed");
+          err.hidden = false;
+        }
+        try {
+          fetch("https://api.web3forms.com/submit", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "Accept": "application/json" },
+            body: JSON.stringify(payload),
+            signal: ctrl ? ctrl.signal : undefined
+          }).then(function (r) {
+            return r.json().catch(function () { return null; }).then(function (data) {
+              if (!r.ok || !data || data.success !== true) throw new Error("web3forms rejected");
+              if (settled) return; settled = true;
+              clearTimeout(timer);
+              reportSending = false;
+              $("report-form-view").hidden = true;
+              $("report-thanks-view").hidden = false;
+            });
+          }).catch(fail);
+        } catch (e) { fail(); }
+      }
+      var reportBtnEl = $("btn-report");
+      if (reportBtnEl) reportBtnEl.addEventListener("click", function () {
+        var q = (quizQuestions && order.length) ? quizQuestions[order[pos]] : null;
+        if (q) openReport(q, answers[pos] === undefined ? null : answers[pos]);
+      });
+      var reportCancelEl = $("btn-report-cancel");
+      if (reportCancelEl) reportCancelEl.addEventListener("click", closeReport);
+      var reportDoneEl = $("btn-report-done");
+      if (reportDoneEl) reportDoneEl.addEventListener("click", closeReport);
+      var reportSendEl = $("btn-report-send");
+      if (reportSendEl) reportSendEl.addEventListener("click", sendReport);
+      var reportOverlayEl = $("report-overlay");
+      if (reportOverlayEl) reportOverlayEl.addEventListener("click", function (ev) { if (ev.target === reportOverlayEl) closeReport(); });
+      document.addEventListener("click", function (ev) {
+        var el = ev.target;
+        var b = (el && el.closest) ? el.closest("[data-report-q]") : null;
+        if (!b) return;
+        var q = QBYKEY[b.getAttribute("data-report-q")];
+        if (!q) return;
+        var a = b.getAttribute("data-report-ans");
+        openReport(q, a === null ? null : (a === "true"));
+      });
+
       function answer(userSays) {
         if (mode !== "exam" && answered) return;
         var q = quizQuestions[order[pos]];
@@ -12543,7 +12775,7 @@
             '<div class="ans-line">' +
               '<span class="' + (ok ? "right" : "wrong") + '">' + (ok ? "\u2713" : "\u2717") + " " + escapeHtml(t("you")) + ": " + escapeHtml(youLine) + "</span>" +
               (ok ? "" : '<span class="correct-ans">' + escapeHtml(t("correctLabel")) + ": " + escapeHtml(ansTextForLang(q.answer)) + "</span>") +
-            "</div>" + flagMiniHtml(q) + "</div>";
+            "</div>" + flagMiniHtml(q) + reportMiniHtml(q, answers[i] === undefined ? null : answers[i]) + "</div>";
         });
         $("result-review").innerHTML = html;
         wireFlagMinis($("result-review"));
@@ -12604,7 +12836,7 @@
             '<div class="ans-line">' +
               '<span class="' + (ok ? "right" : "wrong") + '">' + (ok ? "\u2713" : "\u2717") + " " + escapeHtml(t("you")) + ": " + escapeHtml(youLine) + "</span>" +
               (ok ? "" : '<span class="correct-ans">' + escapeHtml(t("correctLabel")) + ": " + escapeHtml(ansTextForLang(q.answer)) + "</span>") +
-            "</div>" + flagMiniHtml(q) + "</div>";
+            "</div>" + flagMiniHtml(q) + reportMiniHtml(q, answers[i] === undefined ? null : answers[i]) + "</div>";
         });
         card.hidden = false;
         list.innerHTML = html;
@@ -12619,36 +12851,10 @@
       });
 
 
-      /* ---------- Review all ---------- */
+      /* ---------- Shared text helpers ---------- */
       function escapeHtml(s) {
         return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
       }
-      $("btn-review").addEventListener("click", function () {
-        var rn = document.getElementById("review-guest-note");
-        if (rn) rn.hidden = !isGuest();
-        $("review-title").textContent = fmt("allTitle", { n: curQuestions().length }) + " \u2014 " + partHeaderText(curSet());
-        var html = "";
-        curQuestions().forEach(function (q, idx) {
-          html += '<div class="review-item">' + qImgHtml(q) +
-            qBlockHtml(q, qLabel(idx + 1)) +
-            '<div class="ans-line"><span class="right">' + escapeHtml(t("answerLabel")) + ": " + escapeHtml(ansTextForLang(q.answer)) + "</span></div>" +
-            flagMiniHtml(q) +
-            "</div>";
-        });
-        $("review-list").innerHTML = html;
-        wireFlagMinis($("review-list"));
-        hydrateMtSlots($("review-list"));
-        (function () {
-          var items = $("review-list").querySelectorAll(".review-item");
-          curQuestions().forEach(function (q, i) {
-            var w = whyPanelHtml(q);
-            if (w && items[i]) { var d = document.createElement("div"); d.innerHTML = w; items[i].appendChild(d.firstChild); }
-          });
-          hydrateWhy($("review-list"));
-        })();
-        show("screen-review");
-      });
-      $("btn-review-back").addEventListener("click", function () { show("screen-home"); });
 
       /* ---------- Signs learning chart (learning only — never quizzed) ---------- */
       var SIGN_CATS = [
@@ -13269,16 +13475,6 @@
   "bn": "রুলস অব দ্য রোড — অধ্যয়ন",
   "en": "Rules of the Road — study",
   "ja": "交通ルール教則 — 学習"
- },
- "note": {
-  "bn": "JAF Rules of the Road (2017) থেকে সারসংক্ষেপ, পৃষ্ঠা 1–86 — বইটি এর পরেও চলেছে; বাকি অংশ যেকোনো সময় পাঠান।",
-  "en": "Summaries from JAF Rules of the Road (2017), pages 1–86 — the book continues beyond this; send the rest any time.",
-  "ja": "JAF『Rules of the Road』(2017年)p.1–86の要約です。本はこの先も続きます。続きがあればいつでも送ってください。"
- },
- "credit": {
-  "bn": "বিষয়বস্তু Rules of the Road (Japan Automobile Federation, 2017) থেকে সারসংক্ষেপ ও পুনর্লিখিত — এটি জাপানের ট্রাফিক নিয়ম নিয়ে JAF-এর ইংরেজি গাইড।",
-  "en": "Content summarised and paraphrased from Rules of the Road (Japan Automobile Federation, 2017), JAF's English guide to Japan's traffic rules.",
-  "ja": "内容は『Rules of the Road』(日本自動車連盟JAF、2017年)を要約・言い換えたものです。"
  },
  "chapters": [
   {
@@ -14956,8 +15152,6 @@
             '<span class="nav-chev" aria-hidden="true">\u203a</span></button>';
         });
         html += "</div>";
-        html += '<p class="guide-credit">' + escapeHtml(b3(BOOK.note)) + "</p>";
-        html += '<p class="guide-credit">' + escapeHtml(b3(BOOK.credit)) + "</p>";
         $("book-body").innerHTML = html;
         var rows = $("book-body").querySelectorAll("[data-chapter]");
         Array.prototype.forEach.call(rows, function (row) {
@@ -20565,7 +20759,7 @@ var SIGNMC = [{"img": "data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgNTAwLjM
           html += '<div class="review-item">' + qImgHtml(q) +
             qBlockHtml(q, "") +
             '<div class="ans-line"><span class="right">' + escapeHtml(t("answerLabel")) + ": " + escapeHtml(ansTextForLang(q.answer)) + "</span></div>" +
-            '<button type="button" class="flag-mini on" data-flag-toggle="' + escapeHtml(mistakeKey(q)) + '" aria-pressed="true">' + FLAG_SVG + escapeHtml(t("removeFlag")) + "</button>" +
+            '<button type="button" class="flag-mini on" data-flag-toggle="' + escapeHtml(mistakeKey(q)) + '" aria-pressed="true">' + FLAG_SVG + escapeHtml(t("removeFlag")) + "</button>" + reportMiniHtml(q) +
             "</div>";
         });
         list.innerHTML = html;
