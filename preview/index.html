@@ -723,6 +723,11 @@
       .nav-row-label { display: block; font-weight: 700; font-size: 16px; line-height: 1.3; }
       .nav-row-sub { display: block; font-size: 13px; color: var(--ink-2); font-weight: 600; margin-top: 1px; line-height: 1.4; }
       .nav-chev { flex: none; font-size: 20px; line-height: 1; color: var(--ink-2); }
+      .creator-line { font-size: 15px; font-weight: 600; margin: 2px 0 12px; }
+      .creator-fb { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; font-weight: 700; min-height: 48px; }
+      .creator-fb:active { background: var(--surface); }
+      .creator-fb .fb-ic { flex: none; }
+      .creator-fb .nav-chev { margin-left: auto; }
       #btn-part-select.open .part-select-chev { transform: rotate(180deg); }
       .nav-count {
         flex: none; background: var(--bad-soft); color: var(--bad); font-weight: 800;
@@ -1452,6 +1457,12 @@
           <p class="acct-error" id="sub-error" role="alert" hidden></p>
           <p class="acct-notice" id="sub-ok" role="status" hidden></p>
           <button class="btn btn-primary" id="btn-sub-submit" type="button" style="margin-top:12px;">Submit question</button>
+        </div>
+        <!-- About the creator -->
+        <div class="card" id="creator-card" style="margin-top:16px;">
+          <h2><svg class="sec-ic ic-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="9.8" r="3.1"/><path d="M5.9 18.7c1.3-2.6 3.5-3.9 6.1-3.9s4.8 1.3 6.1 3.9"/></svg><span id="creator-title">About the creator</span></h2>
+          <p class="creator-line" id="creator-line">Created by Rony</p>
+          <a class="creator-fb" id="creator-fb-link" href="https://facebook.com/fastrony" target="_blank" rel="noopener"><svg class="fb-ic" width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#1877F2"/><path d="M15.9 12.6h-2.3v6.9h-2.9v-6.9H8.6V9.9h2.1V8.1c0-2.2 1.3-3.4 3.4-3.4.7 0 1.4.1 1.9.1v2.3h-1.3c-1 0-1.2.5-1.2 1.2v1.6h2.6l-.2 2.7z" fill="#fff"/></svg><span id="creator-fb-label">Rony on Facebook</span><span class="nav-chev" aria-hidden="true">›</span></a>
         </div>
       </section>
 
@@ -11144,7 +11155,10 @@
         subThanks: { en: "Thanks — every submitted question is reviewed before it can appear in the app.", bn: "ধন্যবাদ — জমা দেওয়া প্রতিটি প্রশ্ন অ্যাপে আসার আগে যাচাই করা হয়।", ja: "ありがとうございます — 送信された問題はすべて、アプリに載る前に確認されます。" },
         subErrQuestion: { en: "Please write a question first.", bn: "আগে একটি প্রশ্ন লিখুন।", ja: "まず問題を書いてください。" },
         subErrName: { en: "Please add your name.", bn: "আপনার নাম যোগ করুন।", ja: "お名前を入力してください。" },
-        subErrNet: { en: "Couldn't send — check your connection and try again.", bn: "পাঠানো যায়নি — সংযোগ দেখে আবার চেষ্টা করুন।", ja: "送信できませんでした — 接続を確認してもう一度お試しください。" }
+        subErrNet: { en: "Couldn't send — check your connection and try again.", bn: "পাঠানো যায়নি — সংযোগ দেখে আবার চেষ্টা করুন।", ja: "送信できませんでした — 接続を確認してもう一度お試しください。" },
+        creatorTitle: { en: "About the creator", bn: "তৈরিকারী সম্পর্কে", ja: "作成者について" },
+        creatorLine: { en: "Created by Rony", bn: "তৈরি করেছেন Rony", ja: "作成者：Rony" },
+        creatorFb: { en: "Rony on Facebook", bn: "ফেসবুকে Rony", ja: "FacebookのRony" }
       };
       var uiMtCache = {};   // "code|key" -> translated UI string (MT languages, session cache)
       function locNum(v) {
@@ -11635,6 +11649,9 @@
         setText("sub-explain-label", t("subExplainLabel"));
         setText("sub-name-label", t("subNameLabel"));
         setText("btn-sub-submit", t("subSubmit"));
+        setText("creator-title", t("creatorTitle"));
+        setText("creator-line", t("creatorLine"));
+        setText("creator-fb-label", t("creatorFb"));
         var subSeg = document.getElementById("sub-ans-seg");
         if (subSeg) {
           var sb0 = subSeg.querySelector('[data-ans="true"]'); if (sb0) sb0.textContent = t("trueLabel");
