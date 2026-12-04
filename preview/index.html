@@ -923,6 +923,9 @@
       .profile-btn svg { width: 20px; height: 20px; }
       .profile-btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
       .autonext-row { display: flex; align-items: center; justify-content: flex-end; gap: 10px; margin-top: 14px; }
+      .furi-row { display: flex; align-items: center; gap: 12px; }
+      .furi-row .nav-row-text { flex: 1; }
+      ruby rt { font-size: 0.52em; font-weight: 400; color: var(--ink-2); }
       .autonext-label { font-size: 14.5px; font-weight: 700; color: var(--ink-2); }
       .switch {
         position: relative; width: 52px; height: 30px; border-radius: 999px; flex: none;
@@ -1039,14 +1042,6 @@
           </div>
         </div>
 
-        <div class="card goal-card" id="goal-card" hidden>
-          <div id="goal-card-body"></div>
-        </div>
-
-        <div class="card goal-set-card" id="goal-set-card" hidden>
-          <button class="goal-set-btn" id="btn-set-goal" type="button"><svg class="sec-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><circle cx="12" cy="12" r="4.4"/><circle cx="12" cy="12" r="0.6" fill="currentColor"/></svg><span id="set-goal-label">Set your goal</span><span class="goal-set-chev" aria-hidden="true">›</span></button>
-        </div>
-
         <!-- Daily challenge -->
         <div class="home-sec">
           <div class="nav-list">
@@ -1084,26 +1079,6 @@
           <p class="muted" id="pwa-ios"></p>
           <p class="muted" id="pwa-android"></p>
           <button class="link-btn" id="btn-pwa-dismiss" type="button">Got it</button>
-        </div>
-
-        <!-- Add a question: community submissions, always reviewed first -->
-        <div class="card" id="submit-card" style="margin-top:16px;">
-          <h2><svg class="sec-ic ic-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><span id="submit-title">Add a question</span></h2>
-          <p class="muted" id="submit-intro">Know a good true/false question? Send it in — it will be reviewed before it can appear in the app.</p>
-          <label class="field-label" for="sub-q" id="sub-q-label">Question</label>
-          <textarea class="acct-input" id="sub-q" rows="3"></textarea>
-          <p class="field-label" id="sub-ans-label">Correct answer</p>
-          <div class="seg" id="sub-ans-seg" role="group" aria-label="Correct answer">
-            <button type="button" data-ans="true" aria-pressed="true">TRUE ○</button>
-            <button type="button" data-ans="false" aria-pressed="false">FALSE ×</button>
-          </div>
-          <label class="field-label" for="sub-explain" id="sub-explain-label">Explanation (optional)</label>
-          <textarea class="acct-input" id="sub-explain" rows="2"></textarea>
-          <label class="field-label" for="sub-name" id="sub-name-label">Your name</label>
-          <input class="acct-input" id="sub-name" type="text" autocomplete="name" />
-          <p class="acct-error" id="sub-error" role="alert" hidden></p>
-          <p class="acct-notice" id="sub-ok" role="status" hidden></p>
-          <button class="btn btn-primary" id="btn-sub-submit" type="button" style="margin-top:12px;">Submit question</button>
         </div>
         </div><!-- /tab-today -->
 
@@ -1437,6 +1412,41 @@
           <div class="mygoal-row">
             <button class="mygoal-btn" id="btn-mygoal" type="button"><svg class="sec-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><circle cx="12" cy="12" r="4.4"/><circle cx="12" cy="12" r="0.6" fill="currentColor"/></svg><span id="mygoal-text">Set your goal</span></button>
           </div>
+        </div>
+        <div class="card" id="furigana-card" style="margin-top:16px;">
+          <div class="furi-row">
+            <span class="nav-row-text">
+              <span class="nav-row-label" id="furigana-label">Furigana</span>
+              <span class="acct-sub" id="furigana-hint">Show readings above kanji in Japanese text</span>
+            </span>
+            <button type="button" class="switch" id="furigana-toggle" role="switch" aria-checked="true" aria-labelledby="furigana-label"><span class="switch-knob"></span></button>
+          </div>
+        </div>
+        <div class="card goal-card" id="goal-card" hidden>
+          <div id="goal-card-body"></div>
+        </div>
+
+        <div class="card goal-set-card" id="goal-set-card" hidden>
+          <button class="goal-set-btn" id="btn-set-goal" type="button"><svg class="sec-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><circle cx="12" cy="12" r="4.4"/><circle cx="12" cy="12" r="0.6" fill="currentColor"/></svg><span id="set-goal-label">Set your goal</span><span class="goal-set-chev" aria-hidden="true">›</span></button>
+        </div>
+        <!-- Add a question: community submissions, always reviewed first -->
+        <div class="card" id="submit-card" style="margin-top:16px;">
+          <h2><svg class="sec-ic ic-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><span id="submit-title">Add a question</span></h2>
+          <p class="muted" id="submit-intro">Know a good true/false question? Send it in — it will be reviewed before it can appear in the app.</p>
+          <label class="field-label" for="sub-q" id="sub-q-label">Question</label>
+          <textarea class="acct-input" id="sub-q" rows="3"></textarea>
+          <p class="field-label" id="sub-ans-label">Correct answer</p>
+          <div class="seg" id="sub-ans-seg" role="group" aria-label="Correct answer">
+            <button type="button" data-ans="true" aria-pressed="true">TRUE ○</button>
+            <button type="button" data-ans="false" aria-pressed="false">FALSE ×</button>
+          </div>
+          <label class="field-label" for="sub-explain" id="sub-explain-label">Explanation (optional)</label>
+          <textarea class="acct-input" id="sub-explain" rows="2"></textarea>
+          <label class="field-label" for="sub-name" id="sub-name-label">Your name</label>
+          <input class="acct-input" id="sub-name" type="text" autocomplete="name" />
+          <p class="acct-error" id="sub-error" role="alert" hidden></p>
+          <p class="acct-notice" id="sub-ok" role="status" hidden></p>
+          <button class="btn btn-primary" id="btn-sub-submit" type="button" style="margin-top:12px;">Submit question</button>
         </div>
         <button class="link-btn" id="btn-profile-back" type="button">← Back to home</button>
       </section>
@@ -9757,6 +9767,7 @@
           badges: badges.slice(),
           sound: soundOn,
           autoNext: autoNextOn,
+          furigana: furiganaOn,
           pwaHint: pwaDismissed,
           daily: dailyState,
           extras: { lessons: lessonsDone, signs: signKnown, plan: studyPlan, jaf: jafDone },
@@ -9938,6 +9949,8 @@
         soundOn = d.sound !== false;
         autoNextOn = d.autoNext === true;
         syncAutoNextToggle();
+        furiganaOn = d.furigana !== false;
+        syncFuriganaToggle();
         pwaDismissed = !!d.pwaHint;
         dailyState = sanitizeDaily(d.daily);
         applyExtras(d.extras);
@@ -9958,6 +9971,8 @@
         soundOn = store.guestSound !== false;
         autoNextOn = store.guestAutoNext === true;
         syncAutoNextToggle();
+        furiganaOn = store.guestFurigana !== false;
+        syncFuriganaToggle();
         pwaDismissed = !!store.guestPwaHint;
         dailyState = sanitizeDaily(store.guestDaily);
         applyExtras(store.guestExtras);
@@ -10021,6 +10036,7 @@
           badges: badges.slice(),
           sound: soundOn,
           autoNext: autoNextOn,
+          furigana: furiganaOn,
           daily: sanitizeDaily(store.guestDaily),
           extras: (typeof extrasSnapshot === "function") ? extrasSnapshot() : null,
           profile: { avatar: profileMeta.avatar, jlpt: profileMeta.jlpt, registered_on: profileMeta.registered_on, registered_via: profileMeta.registered_via }
@@ -10046,7 +10062,7 @@
         statsExamsPassed += g.stats.examsPassed;
         if (g.stats.bestRunPct !== null && (statsBestRunPct === null || g.stats.bestRunPct > statsBestRunPct)) statsBestRunPct = g.stats.bestRunPct;
         g.badges.forEach(function (id) { if (badges.indexOf(id) === -1) badges.push(id); });
-        if (isNew) { lang = g.lang; soundOn = g.sound; autoNextOn = g.autoNext === true; syncAutoNextToggle(); }
+        if (isNew) { lang = g.lang; soundOn = g.sound; autoNextOn = g.autoNext === true; syncAutoNextToggle(); furiganaOn = g.furigana !== false; syncFuriganaToggle(); }
         // The guest's daily-challenge progress carries over when it is newer
         // than whatever the account already has.
         if (g.daily && (!dailyState || (dailyState.date || "") < g.daily.date)) dailyState = g.daily;
@@ -10333,7 +10349,7 @@
           lang = store.guestLang;
         }
         if (!currentUser) { goal = validGoal(store.guestGoal); goalAsked = !!store.guestGoalAsked; }
-        if (!currentUser) { soundOn = store.guestSound !== false; autoNextOn = store.guestAutoNext === true; syncAutoNextToggle(); pwaDismissed = !!store.guestPwaHint; dailyState = sanitizeDaily(store.guestDaily); applyExtras(store.guestExtras); applyGuestProfile(); applyFlaggedKeys(store.guestFlagged); updateFlaggedUI(); topicBest = sanitizeTopicBest(store.guestTopicBest); if (ensureProfileMeta(null)) persistGuestProfile(); renderAvatarBits(); }
+        if (!currentUser) { soundOn = store.guestSound !== false; autoNextOn = store.guestAutoNext === true; syncAutoNextToggle(); furiganaOn = store.guestFurigana !== false; syncFuriganaToggle(); pwaDismissed = !!store.guestPwaHint; dailyState = sanitizeDaily(store.guestDaily); applyExtras(store.guestExtras); applyGuestProfile(); applyFlaggedKeys(store.guestFlagged); updateFlaggedUI(); topicBest = sanitizeTopicBest(store.guestTopicBest); if (ensureProfileMeta(null)) persistGuestProfile(); renderAvatarBits(); }
         updateAccountUI();
         sbRestoreSession();
       }
@@ -10659,7 +10675,7 @@
         currentTrack = null;
         beginRun(m, drawn, fmt("topicRunTitle", { topic: topicName(id), n: drawn.length }), false, { kind: "topic", topic: id });
       }
-      function topicTagHtml(q) { return '<span class="topic-tag">' + escapeHtml(topicName(questionTopicId(q))) + "</span>"; }
+      function topicTagHtml(q) { return '<span class="topic-tag">' + (lang === "ja" ? furiHtml(topicName(questionTopicId(q))) : escapeHtml(topicName(questionTopicId(q)))) + "</span>"; }
 
       /* ---------- v3 feature 5: results by topic ---------- */
       var lastTopicBreakdown = [];
@@ -10691,7 +10707,7 @@
         rows.forEach(function (r) {
           var pct = Math.round(r.c / r.t * 100);
           var cls = pct === 100 ? "full" : pct >= 70 ? "mid" : pct >= 40 ? "low" : "vlow";
-          html += '<div class="tb-row"><div class="tb-head"><span>' + escapeHtml(topicName(r.id)) + '</span><span class="tb-score">' + locNum(r.c) + "/" + locNum(r.t) + " · " + locNum(pct) + '%</span></div><div class="tb-bar"><div class="tb-fill ' + cls + '" style="width:' + pct + '%"></div></div></div>';
+          html += '<div class="tb-row"><div class="tb-head"><span>' + (lang === "ja" ? furiHtml(topicName(r.id)) : escapeHtml(topicName(r.id))) + '</span><span class="tb-score">' + locNum(r.c) + "/" + locNum(r.t) + " · " + locNum(pct) + '%</span></div><div class="tb-bar"><div class="tb-fill ' + cls + '" style="width:' + pct + '%"></div></div></div>';
         });
         list.innerHTML = html;
         card.hidden = false;
@@ -11034,6 +11050,8 @@
         surpriseResult: { en: "Surprise quiz", bn: "সারপ্রাইজ কুইজ", ja: "サプライズクイズ" },
         prevQuestion: { en: "← Previous", bn: "← আগের প্রশ্ন", ja: "← 前の問題" },
         autoNext: { en: "Auto-next", bn: "অটো-নেক্সট", ja: "自動で次へ" },
+        furigana: { en: "Furigana", bn: "ফুরিগানা", ja: "ふりがな" },
+        furiganaHint: { en: "Show readings above kanji in Japanese text", bn: "জাপানি লেখায় কানজির ওপরে উচ্চারণ দেখান", ja: "漢字の上に読み方を表示します" },
         drillTopics: { en: "Topics", bn: "টপিক", ja: "トピック" },
         drillParts: { en: "Parts", bn: "পার্ট", ja: "パート" },
         selectTopic: { en: "Select a topic", bn: "একটি টপিক বেছে নিন", ja: "トピックを選ぶ" },
@@ -11249,7 +11267,7 @@
       function qBlockHtml(q, numLabel) {
         if (!isMTLang(lang)) {
           var txt = lang === "bn" ? q.bn : lang === "ja" ? (q.ja || "") : q.en;
-          return '<p class="q-single">' + escapeHtml((numLabel || "") + (txt || q.en || "")) + "</p>";
+          return '<p class="q-single">' + (lang === "ja" ? furiHtml((numLabel || "") + (txt || q.en || "")) : escapeHtml((numLabel || "") + (txt || q.en || ""))) + "</p>";
         }
         registerQ(q);
         return '<div class="q-mt" data-mt-code="' + lang + '" data-mt-qkey="' + escapeHtml(mistakeKey(q)) + '" data-mt-prefix="' + escapeHtml(numLabel || "") + '"></div>';
@@ -11561,6 +11579,8 @@
         setText("surprise-sub", t("surpriseSub"));
         setText("btn-prev", t("prevQuestion"));
         setText("autonext-label", t("autoNext"));
+        setText("furigana-label", t("furigana"));
+        setText("furigana-hint", t("furiganaHint"));
         setText("flagged-label", t("flaggedTitle"));
         setText("flagged-title", t("flaggedTitle"));
         setText("flagged-empty", t("flaggedEmpty"));
@@ -11869,6 +11889,7 @@
           if (typeof renderHomeCards === "function") renderHomeCards();
         }
         window.scrollTo(0, 0);
+        if (typeof applyFurigana === "function") applyFurigana($(id));
       }
       function shuffle(arr) {
         var a = arr.slice();
@@ -12010,7 +12031,7 @@
         if (isMTLang(lang)) { renderMtSlots(q); }
         else {
           var txt = lang === "bn" ? q.bn : lang === "ja" ? (q.ja || "") : q.en;
-          qt.innerHTML = '<p class="q-single">' + escapeHtml(txt || q.en || "") + "</p>";
+          qt.innerHTML = '<p class="q-single">' + (lang === "ja" ? furiHtml(txt || q.en || "") : escapeHtml(txt || q.en || "")) + "</p>";
         }
         ["btn-true", "btn-false"].forEach(function (id) {
           var b = $(id);
@@ -12036,6 +12057,7 @@
         updateNavRow();
         syncAutoNextToggle();
         renderFlagUI();
+        applyFurigana($("screen-quiz"));
       }
 
       /* ---------- v2: auto-advance + Previous navigation ---------- */
@@ -12124,6 +12146,126 @@
       }
       var autoNextToggleEl = $("autonext-toggle");
       if (autoNextToggleEl) autoNextToggleEl.addEventListener("click", function () { setAutoNext(!autoNextOn); });
+
+      /* ---------- v4: furigana (readings above kanji) ----------
+         A baked-in dictionary of driving-exam compounds -> readings,
+         matched longest-first at render time. No network, no runtime
+         dependency: the file keeps working offline and from file://.
+         furiHtml() annotates strings that are built as HTML (quiz
+         question, review blocks, Why? panels, glossary, sign names,
+         topic names/tags); applyFurigana() walks rendered text nodes
+         for everything else (UI strings, guides, lessons, textContent
+         surfaces) and runs from show(), renderQuestion() and the
+         answer/feedback paths. Compounds not in the dictionary are left
+         bare rather than given a guessed reading. The share card draws
+         on canvas and keeps plain text. Persisted like autoNext:
+         blob key `furigana` for accounts, store.guestFurigana for
+         guests; default ON for every UI language. */
+      var furiganaOn = true;
+      var FURI_DICT = {"けん引": "けんいん", "すれ違い": "すれちがい", "すれ違う": "すれちがう", "よそ見": "よそみ", "バス停": "ばすてい", "一定": "いってい", "一度": "いちど", "一方": "いっぽう", "一方通行": "いっぽうつうこう", "一旦停止": "いったんていし", "一時停止": "いちじていし", "一気": "いっき", "一番": "いちばん", "一発": "いっぱつ", "一瞬": "いっしゅん", "一種": "いっしゅ", "一般": "いっぱん", "一般道路": "いっぱんどうろ", "丁字路": "ていじろ", "三角巾": "さんかくきん", "三角表示板": "さんかくひょうじばん", "上り坂": "のぼりざか", "上向き": "うわむき", "下り坂": "くだりざか", "不合格": "ふごうかく", "不携帯": "ふけいたい", "不正": "ふせい", "不良": "ふりょう", "不要": "ふよう", "両側": "りょうがわ", "両方": "りょうほう", "並進": "へいしん", "中型": "ちゅうがた", "中型自動車": "ちゅうがたじどうしゃ", "中央": "ちゅうおう", "中央分離帯": "ちゅうおうぶんりたい", "中央線": "ちゅうおうせん", "中心": "ちゅうしん", "中止": "ちゅうし", "乗合": "のりあい", "乗員": "じょういん", "乗客": "じょうきゃく", "乗用": "じょうよう", "乗用車": "じょうようしゃ", "乗車": "じょうしゃ", "乗車定員": "じょうしゃていいん", "乗降": "じょうこう", "乾燥": "かんそう", "予測": "よそく", "事故": "じこ", "二人乗り": "ににんのり", "二次事故": "にじじこ", "二段階": "にだんかい", "二種": "にしゅ", "二輪": "にりん", "二輪車": "にりんしゃ", "二重": "にじゅう", "交互通行": "こうごつうこう", "交付": "こうふ", "交差": "こうさ", "交差点": "こうさてん", "交差道路": "こうさどうろ", "交番": "こうばん", "交通": "こうつう", "交通事故": "こうつうじこ", "交通整理": "こうつうせいり", "交通量": "こうつうりょう", "人工呼吸": "じんこうこきゅう", "人身事故": "じんしんじこ", "他人": "たにん", "付近": "ふきん", "以上": "いじょう", "以下": "いか", "以内": "いない", "以外": "いがい", "仮免許": "かりめんきょ", "任意保険": "にんいほけん", "位置": "いち", "低下": "ていか", "低速": "ていそく", "住宅": "じゅうたく", "住宅街": "じゅうたくがい", "住民票": "じゅうみんひょう", "体調": "たいちょう", "余地": "よち", "余裕": "よゆう", "作動": "さどう", "作業": "さぎょう", "使用": "しよう", "例外": "れいがい", "保持": "ほじ", "保管": "ほかん", "保育所": "ほいくしょ", "保護": "ほご", "保険": "ほけん", "信号": "しんごう", "信号機": "しんごうき", "停止": "ていし", "停止線": "ていしせん", "停止表示器材": "ていしひょうじきざい", "停止距離": "ていしきょり", "停留所": "ていりゅうじょ", "停車": "ていしゃ", "側方": "そくほう", "優先": "ゆうせん", "優先道路": "ゆうせんどうろ", "優良": "ゆうりょう", "優良運転者": "ゆうりょううんてんしゃ", "免許": "めんきょ", "免許センター": "めんきょせんたー", "免許不携帯": "めんきょふけいたい", "免許停止": "めんきょていし", "免許取消": "めんきょとりけし", "免許証": "めんきょしょう", "児童": "じどう", "入口": "いりぐち", "内側": "うちがわ", "内輪差": "ないりんさ", "円滑": "えんかつ", "凍結": "とうけつ", "処分": "しょぶん", "処置": "しょち", "出会い": "であい", "出会う": "であう", "出入り": "でいり", "出入口": "でいりぐち", "出口": "でぐち", "出血": "しゅっけつ", "出題": "しゅつだい", "分岐": "ぶんき", "切り返し": "きりかえし", "刑事責任": "けいじせきにん", "列車": "れっしゃ", "初心者": "しょしんしゃ", "初心者マーク": "しょしんしゃまーく", "初心者講習": "しょしんしゃこうしゅう", "初心運転者": "しょしんうんてんしゃ", "初心運転者標識": "しょしんうんてんしゃひょうしき", "判断": "はんだん", "制動": "せいどう", "制動力": "せいどうりょく", "制動距離": "せいどうきょり", "制限": "せいげん", "制限速度": "せいげんそくど", "前後": "ぜんご", "前方": "ぜんぽう", "前方優先道路": "ぜんぽうゆうせんどうろ", "前照灯": "ぜんしょうとう", "前輪": "ぜんりん", "前部霧灯": "ぜんぶむとう", "割り込み": "わりこみ", "割り込む": "わりこむ", "加入": "かにゅう", "加速": "かそく", "加速車線": "かそくしゃせん", "助手席": "じょしゅせき", "効果測定": "こうかそくてい", "勘違い": "かんちがい", "勝手": "かって", "勾配": "こうばい", "包帯": "ほうたい", "区分": "くぶん", "区別": "くべつ", "区域": "くいき", "区画線": "くかくせん", "区間": "くかん", "半径": "はんけい", "卒業": "そつぎょう", "卒業証明書": "そつぎょうしょうめいしょ", "危険": "きけん", "危険予測": "きけんよそく", "危険回避": "きけんかいひ", "危険防止措置": "きけんぼうしそち", "原付": "げんつき", "原則": "げんそく", "原動機": "げんどうき", "原動機付自転車": "げんどうきつきじてんしゃ", "原因": "げんいん", "反則金": "はんそくきん", "反対": "はんたい", "反射": "はんしゃ", "反応": "はんのう", "反応時間": "はんのうじかん", "取得": "しゅとく", "取消し": "とりけし", "取締": "とりしま", "受験": "じゅけん", "可能": "かのう", "可能性": "かのうせい", "台風": "たいふう", "右側": "うそく", "右折": "うせつ", "右折禁止": "うせつきんし", "右方": "うほう", "合図": "あいず", "合格": "ごうかく", "合流": "ごうりゅう", "同乗者": "どうじょうしゃ", "同時": "どうじ", "周囲": "しゅうい", "呼吸": "こきゅう", "商店街": "しょうてんがい", "問題": "もんだい", "四輪": "よんりん", "回転": "かいてん", "回避": "かいひ", "固定": "こてい", "圧雪": "あっせつ", "地点": "ちてん", "地震": "じしん", "地面": "じめん", "坂道": "さかみち", "垂直": "すいちょく", "基本": "きほん", "報告": "ほうこく", "場合": "ばあい", "場所": "ばしょ", "境界線": "きょうかいせん", "増加": "ぞうか", "変化": "へんか", "変更": "へんこう", "外側": "そとがわ", "外輪差": "がいりんさ", "夜": "よる", "夜間": "やかん", "大きさ": "おおきさ", "大丈夫": "だいじょうぶ", "大人": "おとな", "大切": "たいせつ", "大型": "おおがた", "大型二輪車": "おおがたにりんしゃ", "大型自動車": "おおがたじどうしゃ", "大変": "たいへん", "大惨事": "だいさんじ", "大正解": "だいせいかい", "大雨": "おおあめ", "天候": "てんこう", "妨害": "ぼうがい", "始動": "しどう", "姿勢": "しせい", "子供": "こども", "存在": "そんざい", "学校": "がっこう", "学科": "がっか", "学科教習": "がっかきょうしゅう", "学科試験": "がっかしけん", "安全": "あんぜん", "安全地帯": "あんぜんちたい", "安全確認": "あんぜんかくにん", "安全運転": "あんぜんうんてん", "安定": "あんてい", "完全": "かんぜん", "完璧": "かんぺき", "定員": "ていいん", "定期点検": "ていきてんけん", "定番": "ていばん", "実線": "じっせん", "実際": "じっさい", "対向": "たいこう", "対向車": "たいこうしゃ", "対応": "たいおう", "対象": "たいしょう", "対面": "たいめん", "専用": "せんよう", "専用通行帯": "せんようつうこうたい", "導流帯": "どうりゅうたい", "小型": "こがた", "小型二輪車": "こがたにりんしゃ", "小型自動車": "こがたじどうしゃ", "尾灯": "びとう", "居眠り": "いねむり", "居眠り運転": "いねむりうんてん", "届出": "とどけで", "巡視員": "じゅんしいん", "工事": "こうじ", "左側": "さそく", "左側端": "さそくたん", "左側通行": "さそくつうこう", "左右": "さゆう", "左折": "させつ", "左折禁止": "させつきんし", "左方": "さほう", "市街地": "しがいち", "幅": "はば", "幅員": "ふくいん", "幅員減少": "ふくいんげんしょう", "幅寄せ": "はばよせ", "平行": "へいこう", "幼児": "ようじ", "幼児用補助装置": "ようじようほじょそうち", "幼稚園": "ようちえん", "座席": "ざせき", "弱者": "じゃくしゃ", "強烈": "きょうれつ", "強風": "きょうふう", "影響": "えいきょう", "待避所": "たいひしょ", "後方": "こうほう", "後続": "こうぞく", "後輪": "こうりん", "後退": "こうたい", "後部座席": "こうぶざせき", "徐行": "じょこう", "心肺蘇生": "しんぱいそせい", "心臓": "しんぞう", "必要": "ひつよう", "応急": "おうきゅう", "応急手当": "おうきゅうてあて", "応急救護": "おうきゅうきゅうご", "思いやり": "おもいやり", "急ハンドル": "きゅうはんどる", "急ブレーキ": "きゅうぶれーき", "急停止": "きゅうていし", "急加速": "きゅうかそく", "急発進": "きゅうはっしん", "悪天候": "あくてんこう", "情報": "じょうほう", "意味": "いみ", "意識": "いしき", "感覚": "かんかく", "慎重": "しんちょう", "所持": "しょじ", "手信号": "てしんごう", "手前": "てまえ", "手当": "てあて", "手数料": "てすうりょう", "技能": "ぎのう", "技能教習": "ぎのうきょうしゅう", "技能試験": "ぎのうしけん", "指定": "してい", "指定方向外進行禁止": "していほうこうがいしんこうきんし", "指導員": "しどういん", "指示": "しじ", "指示標識": "しじひょうしき", "排気量": "はいきりょう", "接触": "せっしょく", "接近": "せっきん", "措置": "そち", "提示": "ていじ", "損害賠償": "そんがいばいしょう", "搬送": "はんそう", "携帯": "けいたい", "携帯電話": "けいたいでんわ", "摩擦": "まさつ", "操作": "そうさ", "操舵": "そうだ", "放置": "ほうち", "故障": "こしょう", "救命": "きゅうめい", "救急": "きゅうきゅう", "救急車": "きゅうきゅうしゃ", "救護": "きゅうご", "教習": "きょうしゅう", "教習所": "きょうしゅうじょ", "数字": "すうじ", "整備": "せいび", "整備不良": "せいびふりょう", "料金": "りょうきん", "料金所": "りょうきんじょ", "方向": "ほうこう", "方向変換": "ほうこうへんかん", "方向指示器": "ほうこうしじき", "方法": "ほうほう", "旅客": "りょかく", "日の出": "ひので", "日常点検": "にちじょうてんけん", "日没": "にちぼつ", "昼間": "ちゅうかん", "時期": "じき", "時速": "じそく", "時間": "じかん", "普通": "ふつう", "普通二輪車": "ふつうにりんしゃ", "普通自動車": "ふつうじどうしゃ", "普通自転車専用通行帯": "ふつうじてんしゃせんようつうこうたい", "暗記": "あんき", "暗順応": "あんじゅんのう", "曲がる": "まがる", "更新": "こうしん", "最低速度": "さいていそくど", "最初": "さいしょ", "最大": "さいだい", "最大積載量": "さいだいせきさいりょう", "最高速度": "さいこうそくど", "有効": "ゆうこう", "有効期間": "ゆうこうきかん", "有効期限": "ゆうこうきげん", "有無": "うむ", "期間": "きかん", "期限": "きげん", "未満": "みまん", "未舗装": "みほそう", "本免許": "ほんめんきょ", "本標識": "ほんひょうしき", "本籍": "ほんせき", "本線": "ほんせん", "本線車道": "ほんせんしゃどう", "条件": "じょうけん", "案内": "あんない", "案内標識": "あんないひょうしき", "検定": "けんてい", "極端": "きょくたん", "標示": "ひょうじ", "標識": "ひょうしき", "横切": "よこぎ", "横断": "おうだん", "横断する": "おうだんする", "横断歩道": "おうだんほどう", "横転": "おうてん", "橋": "はし", "止まる": "とまる", "止まれ": "とまれ", "止める": "とめる", "止血": "しけつ", "正確": "せいかく", "正解": "せいかい", "正面": "しょうめん", "歩行者": "ほこうしゃ", "歩行者専用": "ほこうしゃせんよう", "歩道": "ほどう", "死亡": "しぼう", "死亡事故": "しぼうじこ", "死角": "しかく", "段差": "だんさ", "毎時": "まいじ", "民事責任": "みんじせきにん", "気道": "きどう", "水平": "すいへい", "法令": "ほうれい", "法定": "ほうてい", "法定速度": "ほうていそくど", "法律": "ほうりつ", "法的": "ほうてき", "注意": "ちゅうい", "注視": "ちゅうし", "津波": "つなみ", "洪水": "こうずい", "消灯": "しょうとう", "消防署": "しょうぼうしょ", "消防車": "しょうぼうしゃ", "深夜": "しんや", "深視力": "しんしりょく", "混同": "こんどう", "混雑": "こんざつ", "渋滞": "じゅうたい", "減光": "げんこう", "減少": "げんしょう", "減点": "げんてん", "減速": "げんそく", "減速車線": "げんそくしゃせん", "渡る": "わたる", "湿潤": "しつじゅん", "準中型自動車": "じゅんちゅうがたじどうしゃ", "準備": "じゅんび", "溝": "みぞ", "滑りやすい": "すべりやすい", "滑り止め": "すべりどめ", "漫然": "まんぜん", "激突": "げきとつ", "濃霧": "のうむ", "灯火": "とうか", "点数": "てんすう", "点検": "てんけん", "点滅": "てんめつ", "点滅信号": "てんめつしんごう", "点灯": "てんとう", "無免許": "むめんきょ", "無免許運転": "むめんきょうんてん", "無理": "むり", "無視": "むし", "燃料": "ねんりょう", "片側": "かたがわ", "物損事故": "ぶっそんじこ", "物理": "ぶつり", "物理的": "ぶつりてき", "特定": "とくてい", "特性": "とくせい", "特殊": "とくしゅ", "特殊車両": "とくしゅしゃりょう", "牽引": "けんいん", "牽引車": "けんいんしゃ", "状態": "じょうたい", "状況": "じょうきょう", "現場": "げんば", "現象": "げんしょう", "理由": "りゆう", "理解": "りかい", "環状交差点": "かんじょうこうさてん", "申請": "しんせい", "申請書": "しんせいしょ", "画像": "がぞう", "画面": "がめん", "番号標": "ばんごうひょう", "番号灯": "ばんごうとう", "疲労": "ひろう", "病院": "びょういん", "発炎筒": "はつえんとう", "発煙筒": "はつえんとう", "発生": "はっせい", "発見": "はっけん", "発進": "はっしん", "登坂車線": "とはんしゃせん", "白線": "はくせん", "目安": "めやす", "目的地": "もくてきち", "目視": "もくし", "盲導犬": "もうどうけん", "直前": "ちょくぜん", "直後": "ちょくご", "直結": "ちょっけつ", "直線": "ちょくせん", "直進": "ちょくしん", "相手": "あいて", "眠気": "ねむけ", "眩惑": "げんわく", "眼鏡": "めがね", "着用": "ちゃくよう", "矢印": "やじるし", "矢印信号": "やじるししんごう", "砂利": "じゃり", "砂利道": "じゃりみち", "破線": "はせん", "確保": "かくほ", "確実": "かくじつ", "確認": "かくにん", "禁止": "きんし", "秒": "びょう", "移動": "いどう", "程度": "ていど", "種類": "しゅるい", "積み降ろし": "つみおろし", "積載": "せきさい", "積載物": "せきさいぶつ", "積載量": "せきさいりょう", "積雪": "せきせつ", "空気圧": "くうきあつ", "空走距離": "くうそうきょり", "突然": "とつぜん", "競争": "きょうそう", "経験": "けいけん", "結果": "けっか", "給油": "きゅうゆ", "絶対": "ぜったい", "維持": "いじ", "緊急": "きんきゅう", "緊急自動車": "きんきゅうじどうしゃ", "緊急車両": "きんきゅうしゃりょう", "総排気量": "そうはいきりょう", "総重量": "そうじゅうりょう", "練習": "れんしゅう", "練習標識": "れんしゅうひょうしき", "縁石": "えんせき", "縦列駐車": "じゅうれつちゅうしゃ", "罰則": "ばっそく", "罰金": "ばっきん", "義務": "ぎむ", "聴力": "ちょうりょく", "聴覚": "ちょうかく", "聴覚障害者": "ちょうかくしょうがいしゃ", "聴覚障害者標識": "ちょうかくしょうがいしゃひょうしき", "胸骨": "きょうこつ", "胸骨圧迫": "きょうこつあっぱく", "脇見": "わきみ", "脇見運転": "わきみうんてん", "自分": "じぶん", "自動二輪車": "じどうにりんしゃ", "自動車": "じどうしゃ", "自動車検査証": "じどうしゃけんさしょう", "自動車道": "じどうしゃどう", "自家用": "じかよう", "自賠責保険": "じばいせきほけん", "自転車": "じてんしゃ", "自転車専用": "じてんしゃせんよう", "自転車横断帯": "じてんしゃおうだんたい", "致命的": "ちめいてき", "舗装": "ほそう", "荷台": "にだい", "荷崩れ": "にくずれ", "荷物": "にもつ", "落雷": "らくらい", "蒸発": "じょうはつ", "蛇行": "だこう", "行動": "こうどう", "行政処分": "ぎょうせいしょぶん", "行為": "こうい", "衝撃": "しょうげき", "衝突": "しょうとつ", "表示": "ひょうじ", "被牽引車": "ひけんいんしゃ", "装着": "そうちゃく", "装置": "そうち", "補助": "ほじょ", "補助標識": "ほじょひょうしき", "補助装置": "ほじょそうち", "補聴器": "ほちょうき", "見落とし": "みおとし", "見落とす": "みおとす", "見通し": "みとおし", "規制": "きせい", "規制標識": "きせいひょうしき", "規則": "きそく", "視力": "しりょく", "視界": "しがい", "視線": "しせん", "視覚障害者": "しかくしょうがいしゃ", "視認": "しにん", "視野": "しや", "言葉": "ことば", "記載": "きさい", "設問": "せつもん", "設定": "せってい", "設置": "せっち", "許可": "きょか", "証拠": "しょうこ", "証明書": "しょうめいしょ", "試験": "しけん", "認知": "にんち", "誘導": "ゆうどう", "講習": "こうしゅう", "警告": "けいこく", "警報機": "けいほうき", "警察": "けいさつ", "警察官": "けいさつかん", "警察署": "けいさつしょ", "警戒": "けいかい", "警戒標識": "けいかいひょうしき", "警笛": "けいてき", "警音器": "けいおんき", "譲り合い": "ゆずりあい", "譲る": "ゆずる", "豪雨": "ごうう", "負傷": "ふしょう", "負傷者": "ふしょうしゃ", "貨物": "かもつ", "貨物自動車": "かもつじどうしゃ", "責任": "せきにん", "賠償": "ばいしょう", "質問票": "しつもんひょう", "赤信号": "あかしんごう", "走行": "そうこう", "走行用前照灯": "そうこうようぜんしょうとう", "超過": "ちょうか", "距離": "きょり", "路上": "ろじょう", "路側帯": "ろそくたい", "路外": "ろがい", "路線": "ろせん", "路線バス": "ろせんばす", "路線バス等優先通行帯": "ろせんばすとうゆうせんつうこうたい", "路肩": "ろかた", "路面": "ろめん", "路面標示": "ろめんひょうじ", "路面電車": "ろめんでんしゃ", "踏切": "ふみきり", "身体": "しんたい", "身体障害者": "しんたいしょうがいしゃ", "車": "くるま", "車いす": "くるまいす", "車両": "しゃりょう", "車両総重量": "しゃりょうそうじゅうりょう", "車両通行帯": "しゃりょうつうこうたい", "車両通行止め": "しゃりょうつうこうどめ", "車両進入禁止": "しゃりょうしんにゅうきんし", "車両重量": "しゃりょうじゅうりょう", "車体": "しゃたい", "車幅": "しゃふく", "車幅灯": "しゃふくとう", "車庫": "しゃこ", "車検": "しゃけん", "車線": "しゃせん", "車線変更": "しゃせんへんこう", "車線数減少": "しゃせんすうげんしょう", "車輪": "しゃりん", "車道": "しゃどう", "車間距離": "しゃかんきょり", "軌道": "きどう", "軌道敷": "きどうしき", "転倒": "てんとう", "転回": "てんかい", "転回禁止": "てんかいきんし", "転落": "てんらく", "軽傷": "けいしょう", "軽自動車": "けいじどうしゃ", "軽車両": "けいしゃりょう", "迂回": "うかい", "近づく": "ちかづく", "迷惑": "めいわく", "追い越し": "おいこし", "追い越す": "おいこす", "追突": "ついとつ", "追越し": "おいこし", "追越し禁止": "おいこしきんし", "追越す": "おいこす", "退避": "たいひ", "送迎": "そうげい", "途中": "とちゅう", "通る": "とおる", "通勤": "つうきん", "通園": "つうえん", "通報": "つうほう", "通学": "つうがく", "通学路": "つうがくろ", "通行": "つうこう", "通行帯": "つうこうたい", "通行止め": "つうこうどめ", "通話": "つうわ", "通過": "つうか", "速度": "そくど", "速度超過": "そくどちょうか", "進入": "しんにゅう", "進入禁止": "しんにゅうきんし", "進行": "しんこう", "進路": "しんろ", "進路変更": "しんろへんこう", "運行": "うんこう", "運転": "うんてん", "運転免許": "うんてんめんきょ", "運転免許証": "うんてんめんきょしょう", "運転席": "うんてんせき", "運転操作": "うんてんそうさ", "運転者": "うんてんしゃ", "過信": "かしん", "過労": "かろう", "過労運転": "かろううんてん", "過積載": "かせきさい", "道路": "どうろ", "道路交通法": "どうろこうつうほう", "道路標示": "どうろひょうじ", "道路標識": "どうろひょうしき", "違反": "いはん", "違反者講習": "いはんしゃこうしゅう", "遠心力": "えんしんりょく", "適切": "てきせつ", "適性": "てきせい", "適性検査": "てきせいけんさ", "適用": "てきよう", "遮断": "しゃだん", "遮断機": "しゃだんき", "遵守": "じゅんしゅ", "避難": "ひなん", "邪魔": "じゃま", "郊外": "こうがい", "部分": "ぶぶん", "酒気帯び": "しゅきおび", "酒気帯び運転": "しゅきおびうんてん", "酒酔い": "さけよい", "重傷": "じゅうしょう", "重大": "じゅうだい", "重心": "じゅうしん", "重要": "じゅうよう", "重量": "じゅうりょう", "鉄則": "てっそく", "鉄板": "てっぱん", "錯覚": "さっかく", "長さ": "ながさ", "間違": "まちが", "間隔": "かんかく", "関係": "かんけい", "防止": "ぼうし", "防衛": "ぼうえい", "降車": "こうしゃ", "障害物": "しょうがいぶつ", "障害者": "しょうがいしゃ", "集中": "しゅうちゅう", "離れる": "はなれる", "雨": "あめ", "雪": "ゆき", "雪道": "ゆきみち", "電柱": "でんちゅう", "電気自動車": "でんきじどうしゃ", "電車": "でんしゃ", "霧": "きり", "青信号": "あおしんごう", "青地": "あおじ", "非常": "ひじょう", "非常信号用具": "ひじょうしんごうようぐ", "非常点滅表示灯": "ひじょうてんめつひょうじとう", "非常電話": "ひじょうでんわ", "非常駐車帯": "ひじょうちゅうしゃたい", "頂上": "ちょうじょう", "風": "かぜ", "飛び出し": "とびだし", "飛び出す": "とびだす", "飲酒": "いんしゅ", "飲酒運転": "いんしゅうんてん", "駅前": "えきまえ", "駐停車禁止": "ちゅうていしゃきんし", "駐車": "ちゅうしゃ", "駐車場": "ちゅうしゃじょう", "駐車帯": "ちゅうしゃたい", "駐車禁止": "ちゅうしゃきんし", "骨折": "こっせつ", "高さ": "たかさ", "高速": "こうそく", "高速自動車国道": "こうそくじどうしゃこくどう", "高速道路": "こうそくどうろ", "高齢者": "こうれいしゃ", "高齢者マーク": "こうれいしゃまーく", "鳴らす": "ならす", "黄信号": "きしんごう", "黄色": "きいろ"};
+      var FURI_BY_CHAR = (function () {
+        var m = {};
+        Object.keys(FURI_DICT).sort(function (a, b) { return b.length - a.length; }).forEach(function (k) {
+          var c = k.charAt(0);
+          if (!m[c]) m[c] = [];
+          m[c].push(k);
+        });
+        return m;
+      })();
+      function furiSegments(text) {
+        var out = [], buf = "", i = 0;
+        text = String(text == null ? "" : text);
+        while (i < text.length) {
+          var c = text.charAt(i), cands = FURI_BY_CHAR[c], hit = null;
+          if (cands) for (var j = 0; j < cands.length; j++) {
+            if (text.substr(i, cands[j].length) === cands[j]) { hit = cands[j]; break; }
+          }
+          if (hit) {
+            if (buf) { out.push({ t: buf }); buf = ""; }
+            out.push({ t: hit, r: FURI_DICT[hit] });
+            i += hit.length;
+          } else { buf += c; i++; }
+        }
+        if (buf) out.push({ t: buf });
+        return out;
+      }
+      function furiHtml(text) {
+        text = String(text == null ? "" : text);
+        if (!furiganaOn) return escapeHtml(text);
+        var segs = furiSegments(text), out = "";
+        for (var i = 0; i < segs.length; i++) {
+          var s = segs[i];
+          out += s.r ? "<ruby>" + escapeHtml(s.t) + "<rt>" + escapeHtml(s.r) + "</rt></ruby>" : escapeHtml(s.t);
+        }
+        return out;
+      }
+      var FURI_SKIP_TAGS = { SCRIPT: 1, STYLE: 1, TEXTAREA: 1, INPUT: 1, SELECT: 1, OPTION: 1, RUBY: 1, RT: 1, RP: 1, CANVAS: 1, SVG: 1, NOSCRIPT: 1 };
+      function furiChainOk(node, root, mtMode) {
+        var el = node.parentElement, jaMarked = false;
+        while (el && el !== root) {
+          if (FURI_SKIP_TAGS[el.tagName]) return false;
+          if (el.classList && (el.classList.contains("q-mt") || el.classList.contains("why-mt") || el.classList.contains("mt-text") || el.classList.contains("mt-note-inline"))) return false;
+          if (el.classList && (el.classList.contains("ja") || el.classList.contains("gloss-ja") || el.classList.contains("s-jp-sub"))) jaMarked = true;
+          if (el.getAttribute && el.getAttribute("lang") === "ja") jaMarked = true;
+          el = el.parentElement;
+        }
+        return !mtMode || jaMarked;
+      }
+      function applyFurigana(root) {
+        if (!furiganaOn || !root || root.nodeType !== 1) return;
+        var mtMode = typeof isMTLang === "function" ? isMTLang(lang) : false;
+        var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, function (node) {
+          if (!node.nodeValue || !/[\u4e00-\u9fff]/.test(node.nodeValue)) return NodeFilter.FILTER_REJECT;
+          return furiChainOk(node, root, mtMode) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+        });
+        var nodes = [];
+        while (walker.nextNode()) nodes.push(walker.currentNode);
+        nodes.forEach(function (node) {
+          var segs = furiSegments(node.nodeValue), has = false, i;
+          for (i = 0; i < segs.length; i++) if (segs[i].r) { has = true; break; }
+          if (!has || !node.parentNode) return;
+          var frag = document.createDocumentFragment();
+          segs.forEach(function (s) {
+            if (s.r) {
+              var r = document.createElement("ruby");
+              r.appendChild(document.createTextNode(s.t));
+              var rt = document.createElement("rt");
+              rt.textContent = s.r;
+              r.appendChild(rt);
+              frag.appendChild(r);
+            } else frag.appendChild(document.createTextNode(s.t));
+          });
+          node.parentNode.replaceChild(frag, node);
+        });
+      }
+      function stripFurigana(root) {
+        if (!root || !root.querySelectorAll) return;
+        root.querySelectorAll("ruby").forEach(function (r) {
+          var base = "";
+          r.childNodes.forEach(function (n) {
+            if (n.nodeType === 3) base += n.textContent;
+            else if (n.tagName !== "RT" && n.tagName !== "RP") base += n.textContent;
+          });
+          if (r.parentNode) r.parentNode.replaceChild(document.createTextNode(base), r);
+        });
+      }
+      function syncFuriganaToggle() {
+        var sw = $("furigana-toggle");
+        if (sw) sw.setAttribute("aria-checked", furiganaOn ? "true" : "false");
+      }
+      function persistFurigana() {
+        if (currentUser) { saveProgress(); return; }
+        try { store.guestFurigana = furiganaOn; saveStore(); } catch (e) {}
+      }
+      function setFurigana(on) {
+        furiganaOn = !!on;
+        syncFuriganaToggle();
+        persistFurigana();
+        if (furiganaOn) applyFurigana(document.body); else stripFurigana(document.body);
+      }
+      var furiganaToggleEl = $("furigana-toggle");
+      if (furiganaToggleEl) furiganaToggleEl.addEventListener("click", function () { setFurigana(!furiganaOn); });
+
 
       /* ---------- v3: flag toggle + flagged counter (in-run) ----------
          The flag button toggles the persistent flag on the current
@@ -12704,8 +12846,8 @@
             var mean = lang === "en" ? s.meanEn : lang === "bn" ? s.meanBn : signMt(s.meanEn);
             var tip = lang === "en" ? s.tip : signMt(s.tip);
             html += '<div class="sign-card"><div class="sign-visual">' + signSVG(s.viz) + '</div><div class="sign-body">' +
-              '<p class="sign-names"><span class="s-en">' + escapeHtml(name) + "</span>" +
-              (lang === "ja" ? "" : '<span class="s-jp-sub ja" lang="ja">' + escapeHtml(s.jp) + "</span>") + "</p>" +
+              '<p class="sign-names"><span class="s-en">' + (lang === "ja" ? furiHtml(name) : escapeHtml(name)) + "</span>" +
+              (lang === "ja" ? "" : '<span class="s-jp-sub ja" lang="ja">' + furiHtml(s.jp) + "</span>") + "</p>" +
               '<p class="sign-mean">' + escapeHtml(mean) + "</p>" +
               '<p class="sign-tip"><b>' + escapeHtml(t("tip")) + ":</b> " + escapeHtml(tip) + "</p>" +
               "</div></div>";
@@ -19441,7 +19583,7 @@ var JAFT = {
         if (isMTLang(lang)) {
           body = '<span class="why-mt" data-expl-idx="' + qIndex.get(q) + '"></span>';
         } else {
-          body = escapeHtml(lang === "bn" ? e[1] : lang === "ja" ? e[2] : e[0]);
+          body = lang === "ja" ? furiHtml(e[2]) : escapeHtml(lang === "bn" ? e[1] : e[0]);
         }
         return '<div class="why-wrap"><button type="button" class="why-btn" aria-expanded="false">' +
           escapeHtml(t("why")) + ' <span aria-hidden="true">▾</span></button>' +
@@ -19473,6 +19615,7 @@ var JAFT = {
         if (!wrap) return;
         wrap.innerHTML = whyPanelHtml(q);
         hydrateWhy(wrap);
+        var fb = $("feedback"); if (fb) applyFurigana(fb);
       }
       document.addEventListener("click", function (ev) {
         var b = ev.target && ev.target.closest ? ev.target.closest(".why-btn") : null;
@@ -20074,6 +20217,7 @@ var SIGNMC = [{"img": "data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgNTAwLjM
         Array.prototype.forEach.call($("mc-opts").querySelectorAll("[data-mc-opt]"), function (b) {
           b.addEventListener("click", function () { mcAnswer(Number(b.getAttribute("data-mc-opt"))); });
         });
+        applyFurigana($("screen-signmc"));
         flushMcMt();
       }
       function mcAnswer(i) {
@@ -20662,7 +20806,7 @@ var SIGNMC = [{"img": "data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgNTAwLjM
           return g.en.toLowerCase().indexOf(q) !== -1 || g.bn.toLowerCase().indexOf(q) !== -1 || g.ja.indexOf(glossQuery.trim()) !== -1;
         });
         $("gloss-list").innerHTML = list.map(function (g) {
-          return '<div class="gloss-item"><span class="gloss-en">' + escapeHtml(g.en) + '</span><span class="gloss-bn bn">' + escapeHtml(g.bn) + '</span><span class="gloss-ja ja" lang="ja">' + escapeHtml(g.ja) + "</span></div>";
+          return '<div class="gloss-item"><span class="gloss-en">' + escapeHtml(g.en) + '</span><span class="gloss-bn bn">' + escapeHtml(g.bn) + '</span><span class="gloss-ja ja" lang="ja">' + furiHtml(g.ja) + "</span></div>";
         }).join("");
         var e = $("gloss-empty");
         if (e) { e.hidden = list.length !== 0; e.textContent = t("glossEmpty"); }
@@ -20869,6 +21013,7 @@ var SIGNMC = [{"img": "data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgNTAwLjM
         readiness: function () { return readinessPct(); },
         lastResult: function () { return lastResult ? JSON.parse(JSON.stringify(lastResult)) : null; },
         autoNext: function () { return autoNextOn; },
+        furigana: function () { return furiganaOn; },
         flaggedKeys: function () { return Object.keys(flagged); },
         topics: function () {
           var counts = {};
